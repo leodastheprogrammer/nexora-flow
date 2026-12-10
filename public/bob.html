@@ -4,401 +4,734 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101426">
-  <title>Bob The Brain | Nexora Flow</title>
+  <meta name="theme-color" content="#090d19">
+  <meta name="description" content="Meet Professor Bob, your animated mathematics tutor inside Nexora Flow.">
+  <title>Bob The Brain — Nexora Flow</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/bob.css">
 </head>
 
-<body>
-  <div class="bob-app">
+<body class="bob-page">
 
-    <!-- TOP BAR -->
-    <header class="bob-topbar">
-      <a class="bob-brand" href="/">
-        <span class="brand-mark">N</span>
-        <span>NEXORA <strong>FLOW</strong></span>
+  <!-- =====================================================
+       BACKGROUND
+  ====================================================== -->
+
+  <div class="classroom-background" aria-hidden="true">
+    <div class="classroom-glow glow-one"></div>
+    <div class="classroom-glow glow-two"></div>
+    <div class="classroom-grid"></div>
+    <div class="classroom-noise"></div>
+    <div class="floating-math math-one">x² + y²</div>
+    <div class="floating-math math-two">∫ f(x) dx</div>
+    <div class="floating-math math-three">π = 3.14159</div>
+    <div class="floating-math math-four">a² + b² = c²</div>
+  </div>
+
+  <!-- =====================================================
+       TOP BAR
+  ====================================================== -->
+
+  <header class="bob-topbar">
+    <a class="bob-brand" href="/">
+      <span class="bob-brand-mark">N</span>
+      <span>NEXORA <strong>FLOW</strong></span>
+    </a>
+
+    <div class="bob-topbar-title">
+      <span class="topbar-eyebrow">NEXORA LEARNING LAB</span>
+      <h1>BOB THE BRAIN</h1>
+    </div>
+
+    <div class="bob-topbar-actions">
+      <a class="bob-back-link" href="/">
+        <span>←</span> Nexora
       </a>
 
-      <div class="bob-page-title">
-        <span class="status-dot"></span>
-        BOB THE BRAIN
-      </div>
-
-      <button class="topbar-button" id="replayIntro" title="Replay introduction">
-        ↻ Replay Intro
+      <button id="replayIntro" class="bob-replay-intro" type="button">
+        Replay intro
       </button>
-    </header>
+    </div>
+  </header>
 
-    <!-- INTRODUCTION CUTSCENE -->
-    <section class="cutscene" id="cutscene">
-      <div class="cutscene-background">
-        <div class="classroom-grid"></div>
-        <div class="floating-equations" aria-hidden="true">
-          <span>x² + y²</span>
-          <span>√144 = 12</span>
-          <span>π ≈ 3.14</span>
-          <span>2x + 5 = 15</span>
-          <span>∑ 𝑥</span>
-        </div>
+  <!-- =====================================================
+       CINEMATIC INTRODUCTION
+  ====================================================== -->
 
-        <div class="classroom-lights"></div>
+  <main>
+
+    <section id="cutscene" class="cutscene">
+
+      <div class="cutscene-atmosphere" aria-hidden="true">
+        <div class="cutscene-light light-left"></div>
+        <div class="cutscene-light light-right"></div>
+        <div class="cutscene-stars"></div>
       </div>
 
       <div class="cutscene-heading">
-        <span class="eyebrow">A NEXORA FLOW EXPERIENCE</span>
-        <h1>WELCOME TO THE<br><span>CLASSROOM.</span></h1>
+        <span class="cutscene-overline">A NEXORA ORIGINAL CHARACTER</span>
+        <h2>THE PROFESSOR IS IN.</h2>
+        <p>A little curiosity goes a long way.</p>
       </div>
 
-      <!-- BOB'S STAGE -->
-      <div class="bob-stage" id="bobStage">
+      <div class="cutscene-stage">
 
-        <div class="stage-shadow"></div>
+        <div class="chalk-equations" aria-hidden="true">
+          <span>2x + 4 = 12</span>
+          <span>√144 = 12</span>
+          <span>πr²</span>
+          <span>f(x) = x²</span>
+          <span>∑ n²</span>
+        </div>
 
-        <!-- BOB: 2D PAPER-CUTOUT CHARACTER -->
-        <svg
-          class="bob-character"
-          id="bobCharacter"
-          viewBox="0 0 340 540"
-          role="img"
-          aria-label="Bob the Brain, a cartoon professor wearing a top hat, monocle, mustache, waistcoat and trousers"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <filter id="paperShadow" x="-30%" y="-30%" width="160%" height="170%">
-              <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
-              <feOffset dx="4" dy="7"/>
-              <feComponentTransfer>
-                <feFuncA type="linear" slope="0.25"/>
-              </feComponentTransfer>
-              <feMerge>
-                <feMergeNode/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
+        <!-- ORIGINAL PAPER-CUTOUT BOB -->
 
-          <!-- LEGS -->
-          <g id="bobLegs" filter="url(#paperShadow)">
-            <path d="M112 390 L108 485 L151 485 L165 393Z"
-                  fill="#30364d" stroke="#171b2c" stroke-width="5"/>
-            <path d="M174 393 L188 485 L231 485 L219 390Z"
-                  fill="#30364d" stroke="#171b2c" stroke-width="5"/>
+        <div class="bob-stage" id="bobStage">
+
+          <svg
+            id="bobCharacter"
+            class="bob-character bob-entering"
+            viewBox="0 0 320 470"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Professor Bob, a cartoon professor wearing a top hat, monocle and waistcoat"
+          >
+
+            <defs>
+              <filter id="bobPaperShadow" x="-30%" y="-20%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="5"/>
+              </filter>
+
+              <linearGradient id="bobCoatGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#314765"/>
+                <stop offset="100%" stop-color="#17263e"/>
+              </linearGradient>
+
+              <linearGradient id="bobHatGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#26344b"/>
+                <stop offset="100%" stop-color="#101a2b"/>
+              </linearGradient>
+
+              <linearGradient id="bobWaistcoatGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e6bd76"/>
+                <stop offset="100%" stop-color="#bd8843"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Ground shadow -->
+
+            <ellipse
+              cx="160"
+              cy="445"
+              rx="90"
+              ry="12"
+              fill="#000"
+              opacity=".2"
+              filter="url(#bobPaperShadow)"
+            />
+
+            <!-- Legs -->
+
+            <g id="bobLegs">
+              <path
+                d="M112 337 L108 410 Q108 423 121 423 L143 423 L150 343Z"
+                fill="#24354c"
+                stroke="#101a2b"
+                stroke-width="5"
+              />
+
+              <path
+                d="M171 342 L177 411 Q178 423 191 423 L210 423 L204 337Z"
+                fill="#24354c"
+                stroke="#101a2b"
+                stroke-width="5"
+              />
+
+              <!-- Trousers folds -->
+
+              <path d="M118 365 L137 371" stroke="#71839b" stroke-width="3" opacity=".5"/>
+              <path d="M181 372 L199 366" stroke="#71839b" stroke-width="3" opacity=".5"/>
+            </g>
 
             <!-- Shoes -->
-            <path d="M108 474 Q88 480 86 502 Q86 512 151 512
-                     Q162 509 151 486 L151 474Z"
-                  fill="#252033" stroke="#171b2c" stroke-width="5"/>
-            <path d="M188 474 Q180 487 185 502
-                     Q193 514 251 510 Q259 499 230 480 L231 474Z"
-                  fill="#252033" stroke="#171b2c" stroke-width="5"/>
-          </g>
 
-          <!-- BODY / COAT -->
-          <g id="bobBody" filter="url(#paperShadow)">
-            <path d="M102 215 Q75 232 77 315 L89 413
-                     Q164 438 245 411 L257 312
-                     Q258 236 228 215Z"
-                  fill="#f0e4c7" stroke="#302b35" stroke-width="6"/>
+            <g id="bobShoes">
+              <path
+                d="M106 408 Q99 411 94 424 Q91 436 108 439 L149 439 Q158 435 153 423 L142 415 L139 408Z"
+                fill="#111b2b"
+                stroke="#090f19"
+                stroke-width="5"
+              />
 
-            <!-- Waistcoat -->
-            <path d="M117 220 L164 245 L170 399
-                     L96 405 L101 276Z"
-                  fill="#76533e" stroke="#302b35" stroke-width="5"/>
-            <path d="M218 220 L174 245 L170 399
-                     L242 405 L239 276Z"
-                  fill="#76533e" stroke="#302b35" stroke-width="5"/>
+              <path
+                d="M175 412 L181 421 Q184 427 180 435 Q181 440 198 440 L225 438 Q236 436 231 426 L215 414 L204 408Z"
+                fill="#111b2b"
+                stroke="#090f19"
+                stroke-width="5"
+              />
 
-            <!-- Shirt -->
-            <path d="M143 220 L170 250 L197 220
-                     L184 276 L170 296 L156 276Z"
-                  fill="#fff9e9" stroke="#302b35" stroke-width="4"/>
-
-            <!-- Bow tie -->
-            <path d="M155 252 L170 261 L185 252
-                     L181 273 L170 280 L159 273Z"
-                  fill="#b54b4b" stroke="#302b35" stroke-width="3"/>
-
-            <!-- Buttons -->
-            <g fill="#e7c878" stroke="#302b35" stroke-width="2">
-              <circle cx="170" cy="309" r="5"/>
-              <circle cx="170" cy="335" r="5"/>
-              <circle cx="170" cy="361" r="5"/>
-              <circle cx="170" cy="387" r="5"/>
+              <path d="M105 429 L146 429" stroke="#d8b26e" stroke-width="3"/>
+              <path d="M188 429 L225 429" stroke="#d8b26e" stroke-width="3"/>
             </g>
 
-            <!-- Pocket -->
-            <path d="M202 310 L231 310 L229 342 L202 342Z"
-                  fill="#604431" stroke="#302b35" stroke-width="3"/>
-            <path d="M216 310 L216 295" stroke="#e7c878" stroke-width="4"/>
-          </g>
+            <!-- Body -->
 
-          <!-- ARMS -->
-          <g id="bobArms" filter="url(#paperShadow)">
-            <path d="M91 242 Q56 250 52 300 L42 345"
-                  fill="none" stroke="#f0e4c7" stroke-width="23"
-                  stroke-linecap="round"/>
-            <path d="M91 242 Q56 250 52 300 L42 345"
-                  fill="none" stroke="#302b35" stroke-width="5"
-                  stroke-linecap="round"/>
+            <g id="bobBody">
 
-            <path d="M244 242 Q280 255 283 300 L298 337"
-                  fill="none" stroke="#f0e4c7" stroke-width="23"
-                  stroke-linecap="round"/>
-            <path d="M244 242 Q280 255 283 300 L298 337"
-                  fill="none" stroke="#302b35" stroke-width="5"
-                  stroke-linecap="round"/>
+              <!-- Arms -->
 
-            <!-- Hands -->
-            <circle cx="42" cy="350" r="15" fill="#f0c9a1"
-                    stroke="#302b35" stroke-width="4"/>
-            <circle cx="302" cy="342" r="15" fill="#f0c9a1"
-                    stroke="#302b35" stroke-width="4"/>
-          </g>
+              <g id="bobArms">
 
-          <!-- HEAD -->
-          <g id="bobHead" filter="url(#paperShadow)">
-            <path d="M111 92 Q170 48 229 92
-                     L238 175 Q232 226 170 237
-                     Q108 226 102 175Z"
-                  fill="#f0c9a1" stroke="#302b35" stroke-width="6"/>
+                <path
+                  d="M111 222 Q79 224 67 265 L48 319 Q43 334 57 340 Q70 344 77 329 L105 280 L127 254Z"
+                  fill="#e7bd91"
+                  stroke="#6f493b"
+                  stroke-width="5"
+                />
 
-            <!-- Ears -->
-            <ellipse cx="105" cy="160" rx="13" ry="22"
-                     fill="#e8b992" stroke="#302b35" stroke-width="4"/>
-            <ellipse cx="235" cy="160" rx="13" ry="22"
-                     fill="#e8b992" stroke="#302b35" stroke-width="4"/>
+                <path
+                  d="M208 222 Q240 224 253 265 L273 315 Q279 332 265 339 Q251 345 244 329 L216 280 L194 254Z"
+                  fill="#e7bd91"
+                  stroke="#6f493b"
+                  stroke-width="5"
+                />
 
-            <!-- Eyebrows -->
-            <path d="M126 135 Q143 123 158 135"
-                  fill="none" stroke="#49332d" stroke-width="6"
-                  stroke-linecap="round"/>
-            <path d="M184 135 Q201 123 216 135"
-                  fill="none" stroke="#49332d" stroke-width="6"
-                  stroke-linecap="round"/>
+                <path
+                  d="M50 314 Q42 327 53 338 Q63 346 76 333 L82 319 Q72 309 62 307Z"
+                  fill="#efcba4"
+                  stroke="#6f493b"
+                  stroke-width="4"
+                />
 
-            <!-- Eyes -->
-            <g id="bobEyes">
-              <ellipse cx="144" cy="155" rx="8" ry="11" fill="#302b35"/>
-              <ellipse cx="198" cy="155" rx="8" ry="11" fill="#302b35"/>
-              <circle cx="147" cy="151" r="3" fill="#fff"/>
-              <circle cx="201" cy="151" r="3" fill="#fff"/>
+                <path
+                  d="M270 313 Q282 325 270 338 Q259 347 247 333 L242 319 Q251 309 260 307Z"
+                  fill="#efcba4"
+                  stroke="#6f493b"
+                  stroke-width="4"
+                />
+
+              </g>
+
+              <!-- Shirt -->
+
+              <path
+                d="M116 204 Q132 190 160 190 Q188 190 204 204 L225 339 Q220 354 160 356 Q101 354 95 339Z"
+                fill="#f2eee2"
+                stroke="#c8bda7"
+                stroke-width="5"
+              />
+
+              <!-- Waistcoat -->
+
+              <path
+                d="M117 210 L145 198 L160 223 L175 198 L203 210 L215 338 Q189 349 160 349 Q130 349 105 338Z"
+                fill="url(#bobWaistcoatGradient)"
+                stroke="#8e622e"
+                stroke-width="5"
+              />
+
+              <!-- Waistcoat panels -->
+
+              <path
+                d="M145 199 L160 223 L151 338 L122 343 L130 228Z"
+                fill="#e8c783"
+                opacity=".75"
+              />
+
+              <path
+                d="M175 199 L160 223 L169 338 L198 343 L190 228Z"
+                fill="#a97739"
+                opacity=".55"
+              />
+
+              <!-- Shirt collar -->
+
+              <path
+                d="M132 197 L160 224 L188 197 L174 184 L160 195 L146 184Z"
+                fill="#fff9eb"
+                stroke="#b6aa94"
+                stroke-width="3"
+              />
+
+              <!-- Bow tie -->
+
+              <g id="bobBowTie">
+                <path d="M144 207 L160 214 L145 228 L137 217Z" fill="#8f3743"/>
+                <path d="M176 207 L160 214 L175 228 L183 217Z" fill="#8f3743"/>
+                <circle cx="160" cy="215" r="5" fill="#e5bb73"/>
+              </g>
+
+              <!-- Buttons -->
+
+              <g id="bobButtons" fill="#704a24" stroke="#f5d89d" stroke-width="1.5">
+                <circle cx="160" cy="245" r="5"/>
+                <circle cx="160" cy="273" r="5"/>
+                <circle cx="160" cy="301" r="5"/>
+                <circle cx="160" cy="328" r="5"/>
+              </g>
+
+              <!-- Pocket -->
+
+              <path
+                d="M179 275 L202 275 L200 298 Q191 305 181 298Z"
+                fill="#c08b45"
+                stroke="#875b2d"
+                stroke-width="3"
+              />
+
+              <path d="M186 278 L194 278" stroke="#f5dda8" stroke-width="2"/>
             </g>
 
-            <!-- Monocle -->
-            <circle cx="198" cy="155" r="23"
-                    fill="none" stroke="#d6ad55" stroke-width="4"/>
-            <path d="M217 174 L226 190"
-                  stroke="#d6ad55" stroke-width="3"/>
+            <!-- Head -->
 
-            <!-- Nose -->
-            <path d="M169 154 Q158 180 170 183"
-                  fill="none" stroke="#a66e59" stroke-width="4"
-                  stroke-linecap="round"/>
+            <g id="bobHead">
 
-            <!-- Mustache -->
-            <g id="bobMustache" fill="#49332d" stroke="#302b35" stroke-width="2">
-              <path d="M168 187 Q146 173 133 188
-                       Q119 201 105 185
-                       Q106 216 135 211
-                       Q155 208 168 196Z"/>
-              <path d="M172 187 Q194 173 207 188
-                       Q221 201 235 185
-                       Q234 216 205 211
-                       Q185 208 172 196Z"/>
+              <!-- Neck -->
+
+              <path
+                d="M139 177 L139 203 Q160 219 181 203 L181 177Z"
+                fill="#dba97e"
+                stroke="#8e6048"
+                stroke-width="4"
+              />
+
+              <!-- Ears -->
+
+              <ellipse cx="101" cy="137" rx="13" ry="20" fill="#dca981" stroke="#875a43" stroke-width="4"/>
+              <ellipse cx="219" cy="137" rx="13" ry="20" fill="#dca981" stroke="#875a43" stroke-width="4"/>
+
+              <!-- Face -->
+
+              <path
+                d="M107 89 Q107 55 160 55 Q213 55 213 89 L209 148 Q205 185 160 193 Q115 185 111 148Z"
+                fill="#efc49a"
+                stroke="#865b46"
+                stroke-width="5"
+              />
+
+              <!-- Hair -->
+
+              <path
+                d="M109 104 Q99 70 126 61 Q156 44 188 60 Q216 72 211 105 L200 91 Q181 80 162 86 Q136 77 115 100Z"
+                fill="#49352d"
+              />
+
+              <!-- Eyebrows -->
+
+              <path d="M124 118 Q138 107 150 116" fill="none" stroke="#56382e" stroke-width="5" stroke-linecap="round"/>
+              <path d="M171 116 Q184 106 198 117" fill="none" stroke="#56382e" stroke-width="5" stroke-linecap="round"/>
+
+              <!-- Eyes -->
+
+              <g id="bobEyes">
+                <ellipse cx="139" cy="134" rx="7" ry="10" fill="#fff"/>
+                <ellipse cx="183" cy="134" rx="7" ry="10" fill="#fff"/>
+                <circle cx="141" cy="135" r="3.5" fill="#26334b"/>
+                <circle cx="181" cy="135" r="3.5" fill="#26334b"/>
+              </g>
+
+              <!-- Nose -->
+
+              <path
+                d="M157 134 Q153 148 151 153 Q160 160 170 152"
+                fill="#d99c75"
+                stroke="#9b684f"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+
+              <!-- Monocle -->
+
+              <g id="bobMonocle">
+                <circle cx="183" cy="134" r="23" fill="none" stroke="#d6ad60" stroke-width="5"/>
+                <circle cx="183" cy="134" r="19" fill="#d5ecff" opacity=".12"/>
+                <path d="M183 157 L183 176 Q184 184 190 187" fill="none" stroke="#d6ad60" stroke-width="3"/>
+                <circle cx="175" cy="125" r="4" fill="#fff" opacity=".65"/>
+              </g>
+
+              <!-- Mustache -->
+
+              <g id="bobMustache">
+                <path
+                  d="M159 163 Q139 147 124 160 Q116 172 126 178 Q141 184 159 168 Q177 184 194 178 Q204 172 195 160 Q180 147 161 163Z"
+                  fill="#49352d"
+                  stroke="#30231e"
+                  stroke-width="3"
+                />
+
+                <path d="M124 166 Q132 172 143 168" fill="none" stroke="#806051" stroke-width="2"/>
+                <path d="M178 168 Q188 172 196 166" fill="none" stroke="#806051" stroke-width="2"/>
+              </g>
+
+              <!-- Mouth -->
+
+              <path
+                id="bobMouth"
+                d="M149 183 Q160 190 171 183"
+                fill="none"
+                stroke="#8b4c46"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+
             </g>
 
-            <!-- Mouth -->
-            <path id="bobMouth" d="M151 216 Q170 222 189 216"
-                  fill="none" stroke="#8d4d47" stroke-width="4"
-                  stroke-linecap="round"/>
+            <!-- Hat -->
 
-            <!-- Top Hat -->
             <g id="bobHat">
-              <path d="M91 94 L100 24 Q170 7 240 24 L249 94Z"
-                    fill="#303348" stroke="#171b2c" stroke-width="6"/>
-              <path d="M86 91 Q170 78 254 91
-                       L262 109 Q170 122 78 109Z"
-                    fill="#24283b" stroke="#171b2c" stroke-width="6"/>
-              <path d="M98 75 Q170 63 243 75"
-                    fill="none" stroke="#d6ad55" stroke-width="7"/>
-              <path d="M102 25 Q170 10 238 25"
-                    fill="none" stroke="#68718e" stroke-width="3"/>
-            </g>
-          </g>
-        </svg>
 
-        <div class="bob-nameplate">
-          <strong>PROFESSOR BOB</strong>
-          <span>THE BRAIN</span>
+              <path
+                d="M96 87 Q96 76 108 76 L212 76 Q224 76 224 87 L219 98 L101 98Z"
+                fill="#101a2b"
+                stroke="#080e18"
+                stroke-width="5"
+              />
+
+              <path
+                d="M117 77 L122 20 Q124 8 139 8 L181 8 Q196 8 198 21 L203 77Z"
+                fill="url(#bobHatGradient)"
+                stroke="#080e18"
+                stroke-width="5"
+              />
+
+              <path
+                d="M121 55 L200 55 L202 75 L119 75Z"
+                fill="#a3434d"
+              />
+
+              <path
+                d="M122 56 L200 56"
+                stroke="#e9bd72"
+                stroke-width="4"
+              />
+
+              <path
+                d="M138 16 L181 16"
+                stroke="#72809a"
+                stroke-width="3"
+                opacity=".5"
+              />
+
+              <ellipse
+                cx="160"
+                cy="88"
+                rx="75"
+                ry="10"
+                fill="#17243a"
+                stroke="#080e18"
+                stroke-width="5"
+              />
+
+            </g>
+
+          </svg>
         </div>
+
       </div>
 
-      <!-- DIALOGUE -->
-      <div class="dialogue-panel" id="dialoguePanel">
-        <div class="dialogue-speaker">
-          <span class="speaker-icon">🎩</span>
-          <strong>BOB THE BRAIN</strong>
-          <span class="speaking-indicator">SPEAKING</span>
+      <!-- Character nameplate -->
+
+      <div class="bob-nameplate">
+        <span class="nameplate-star">✦</span>
+        <div>
+          <strong>PROFESSOR BOB</strong>
+          <small>THE BRAIN</small>
+        </div>
+        <span class="nameplate-star">✦</span>
+      </div>
+
+      <!-- Original cutscene dialogue -->
+
+      <div class="cutscene-dialogue">
+        <div class="dialogue-topline">
+          <span>PROFESSOR BOB</span>
+          <span id="cutsceneProgress">INTRODUCTION · 1 / 5</span>
         </div>
 
         <p id="bobDialogue" aria-live="polite">
-          Well, well, well! A curious mind has entered my classroom!
-          The name's Bob. Bob The Brain!
+          Well, well, well!
         </p>
 
-        <div class="dialogue-footer">
-          <span id="cutsceneProgress">INTRODUCTION · 1 / 5</span>
-          <div class="dialogue-controls">
-            <button id="skipCutscene" class="text-button">
-              Skip intro
-            </button>
-            <button id="nextDialogue" class="next-button">
-              Continue →
-            </button>
-          </div>
+        <div class="dialogue-actions">
+          <button id="skipCutscene" class="skip-cutscene" type="button">
+            Skip introduction
+          </button>
+
+          <button id="nextDialogue" class="next-dialogue" type="button">
+            Continue →
+          </button>
         </div>
       </div>
+
     </section>
 
-    <!-- MAIN TUTOR WORKSPACE -->
-    <main class="bob-workspace" id="bobWorkspace" hidden>
+    <!-- ===================================================
+         MAIN CLASSROOM
+    ==================================================== -->
 
-      <section class="workspace-welcome">
+    <section id="bobWorkspace" class="bob-workspace" hidden>
+
+      <div class="classroom-header">
         <div>
-          <span class="eyebrow">YOUR PERSONAL MATH GUIDE</span>
-          <h1>Let's get <span>thinking.</span></h1>
-          <p>I'm Bob. I'll help you understand the numbers, not just memorise them.</p>
+          <span class="workspace-eyebrow">YOUR PERSONAL LEARNING SPACE</span>
+          <h2>Welcome to the classroom.</h2>
+          <p>Curiosity is the beginning of understanding.</p>
         </div>
 
-        <div class="mini-bob" aria-label="Bob the Brain">
-          <span>🎩</span>
-          <strong>BOB</strong>
+        <div class="classroom-status">
+          <span class="status-indicator"></span>
+          PROFESSOR AVAILABLE
         </div>
-      </section>
+      </div>
 
-      <section class="learning-layout">
+      <div class="classroom-layout">
 
-        <!-- TUTOR SIDEBAR -->
-        <aside class="lesson-sidebar">
-          <h2>YOUR CLASSROOM</h2>
+        <!-- Sidebar -->
 
-          <button class="lesson-nav active" data-tab="tutor">
-            <span>💬</span> Ask Bob
-          </button>
+        <aside class="bob-sidebar">
 
-          <button class="lesson-nav" data-tab="lessons">
-            <span>📚</span> Lessons
-          </button>
-
-          <button class="lesson-nav" data-tab="practice">
-            <span>✏️</span> Practice
-          </button>
-
-          <button class="lesson-nav" data-tab="progress">
-            <span>🏆</span> My Progress
-          </button>
-
-          <div class="sidebar-note">
-            <span>💡</span>
-            <p>Every expert was once a beginner. Keep learning!</p>
+          <div class="sidebar-professor-card">
+            <div class="sidebar-professor-icon">🎩</div>
+            <div>
+              <strong>Professor Bob</strong>
+              <span>Your maths guide</span>
+            </div>
+            <span class="professor-online"></span>
           </div>
+
+          <div class="sidebar-section-label">YOUR CLASSROOM</div>
+
+          <nav class="lesson-navigation" aria-label="Bob classroom navigation">
+
+            <button class="lesson-nav active" type="button" data-tab="tutor">
+              <span class="nav-icon">✎</span>
+              <span>Ask Bob</span>
+              <span class="nav-arrow">›</span>
+            </button>
+
+            <button class="lesson-nav" type="button" data-tab="lessons">
+              <span class="nav-icon">▤</span>
+              <span>Lessons</span>
+              <span class="nav-arrow">›</span>
+            </button>
+
+            <button class="lesson-nav" type="button" data-tab="practice">
+              <span class="nav-icon">✦</span>
+              <span>Practice</span>
+              <span class="nav-arrow">›</span>
+            </button>
+
+          </nav>
+
+          <div class="sidebar-section-label">YOUR PROGRESS</div>
+
+          <div class="progress-card">
+            <div class="progress-stat">
+              <span>Lessons completed</span>
+              <strong id="lessonsCompleted">0</strong>
+            </div>
+
+            <div class="progress-divider"></div>
+
+            <div class="progress-stat">
+              <span>Questions answered</span>
+              <strong id="questionsAnswered">0</strong>
+            </div>
+          </div>
+
+          <div class="sidebar-bottom">
+            <a href="/graph.html" class="graph-shortcut">
+              <span class="graph-shortcut-icon">⌁</span>
+              <span>
+                <strong>Nexora Graph</strong>
+                <small>Explore mathematics visually</small>
+              </span>
+              <span>↗</span>
+            </a>
+          </div>
+
         </aside>
 
-        <!-- CONTENT -->
-        <section class="learning-content">
+        <!-- Main learning area -->
 
-          <div class="tutor-panel" data-panel="tutor">
-            <div class="tutor-heading">
+        <div class="bob-main-content">
+
+          <!-- ASK BOB -->
+
+          <section class="bob-panel tutor-panel" data-panel="tutor">
+
+            <div class="panel-heading">
               <div>
-                <span class="eyebrow">BOB'S STUDY DESK</span>
-                <h2>Ask me anything.</h2>
+                <span class="panel-eyebrow">PERSONAL MATHS ASSISTANT</span>
+                <h3>Ask Professor Bob.</h3>
+                <p>There are no silly questions in this classroom.</p>
               </div>
-              <span class="online-status">● READY TO TEACH</span>
+
+              <span class="panel-heading-icon">🎩</span>
             </div>
 
-            <div class="chat-messages" id="bobMessages">
-              <article class="bob-message">
-                <div class="message-avatar">🎩</div>
-                <div class="message-bubble">
-                  <strong>Professor Bob</strong>
-                  <p>Excellent! You're here. Now, what mathematical mystery shall we solve today?</p>
+            <div class="bob-chat-container">
+
+              <div class="bob-chat-welcome">
+                <div class="chat-welcome-avatar">🎩</div>
+                <div>
+                  <strong>Professor Bob is ready.</strong>
+                  <p>What mathematical mystery shall we solve today?</p>
                 </div>
-              </article>
+              </div>
+
+              <div
+                id="bobMessages"
+                class="bob-messages"
+                aria-live="polite"
+                aria-label="Conversation with Professor Bob"
+              ></div>
+
             </div>
 
-            <form class="bob-composer" id="bobForm">
-              <textarea
-                id="bobInput"
-                placeholder="Ask Bob a maths question..."
-                rows="1"
-                maxlength="4000"
-              ></textarea>
-              <button type="submit" id="bobSend">Send ↗</button>
+            <form id="bobForm" class="bob-input-form">
+
+              <div class="bob-input-wrapper">
+                <textarea
+                  id="bobInput"
+                  rows="1"
+                  maxlength="5000"
+                  placeholder="Ask Bob anything about mathematics..."
+                  aria-label="Ask Professor Bob a question"
+                ></textarea>
+
+                <div class="input-bottom-row">
+                  <span>SHIFT + ENTER FOR A NEW LINE</span>
+
+                  <button id="bobSend" type="submit">
+                    <span>Ask Bob</span>
+                    <span>↑</span>
+                  </button>
+                </div>
+              </div>
+
+              <p class="chat-disclaimer">
+                Bob explains the reasoning. Always feel free to ask him to explain something differently.
+              </p>
+
             </form>
 
-            <p class="composer-hint">Bob explains problems step by step.</p>
-          </div>
+          </section>
 
-          <div class="tutor-panel" data-panel="lessons" hidden>
-            <span class="eyebrow">THE LEARNING LIBRARY</span>
-            <h2>Choose your lesson.</h2>
+          <!-- LESSONS -->
 
-            <div class="lesson-cards">
-              <button class="lesson-card" data-topic="Algebra">
-                <span>🔢</span>
+          <section class="bob-panel lessons-panel" data-panel="lessons" hidden>
+
+            <div class="panel-heading">
+              <div>
+                <span class="panel-eyebrow">THE KNOWLEDGE LIBRARY</span>
+                <h3>Choose your subject.</h3>
+                <p>Every great mathematician starts somewhere.</p>
+              </div>
+
+              <span class="panel-heading-icon">📚</span>
+            </div>
+
+            <div class="lesson-grid">
+
+              <button class="lesson-card algebra-card" type="button" data-topic="Algebra">
+                <span class="lesson-card-icon">x²</span>
+                <span class="lesson-card-label">01 · FOUNDATIONS</span>
                 <strong>Algebra</strong>
-                <small>Discover the mystery of x.</small>
+                <p>Variables, equations and expressions.</p>
+                <span class="lesson-card-action">Explore algebra →</span>
               </button>
 
-              <button class="lesson-card" data-topic="Geometry">
-                <span>📐</span>
+              <button class="lesson-card geometry-card" type="button" data-topic="Geometry">
+                <span class="lesson-card-icon">△</span>
+                <span class="lesson-card-label">02 · SHAPES & SPACE</span>
                 <strong>Geometry</strong>
-                <small>Explore shapes and space.</small>
+                <p>Shapes, angles, lines and dimensions.</p>
+                <span class="lesson-card-action">Explore geometry →</span>
               </button>
 
-              <button class="lesson-card" data-topic="Fractions">
-                <span>🍕</span>
+              <button class="lesson-card fractions-card" type="button" data-topic="Fractions">
+                <span class="lesson-card-icon">½</span>
+                <span class="lesson-card-label">03 · NUMBER THEORY</span>
                 <strong>Fractions</strong>
-                <small>Understand parts of a whole.</small>
+                <p>Parts, proportions and rational numbers.</p>
+                <span class="lesson-card-action">Explore fractions →</span>
               </button>
 
-              <button class="lesson-card" data-topic="Calculus">
-                <span>📈</span>
+              <button class="lesson-card calculus-card" type="button" data-topic="Calculus">
+                <span class="lesson-card-icon">∫</span>
+                <span class="lesson-card-label">04 · ADVANCED MATHEMATICS</span>
                 <strong>Calculus</strong>
-                <small>Explore change and motion.</small>
+                <p>Functions, change and accumulation.</p>
+                <span class="lesson-card-action">Explore calculus →</span>
               </button>
+
             </div>
-          </div>
 
-          <div class="tutor-panel" data-panel="practice" hidden>
-            <span class="eyebrow">TEST YOUR KNOWLEDGE</span>
-            <h2>Practice with Bob.</h2>
-            <p>Choose a topic and Bob will help you practise what you've learned.</p>
-            <button class="primary-action" id="startPractice">
-              Start practising →
-            </button>
-          </div>
+          </section>
 
-          <div class="tutor-panel" data-panel="progress" hidden>
-            <span class="eyebrow">YOUR ACHIEVEMENTS</span>
-            <h2>Look how far you've come.</h2>
-            <div class="progress-stats">
-              <div><strong id="lessonsCompleted">0</strong><span>Lessons completed</span></div>
-              <div><strong id="questionsAnswered">0</strong><span>Questions answered</span></div>
+          <!-- PRACTICE -->
+
+          <section class="bob-panel practice-panel" data-panel="practice" hidden>
+
+            <div class="panel-heading">
+              <div>
+                <span class="panel-eyebrow">TEST YOUR UNDERSTANDING</span>
+                <h3>The practice room.</h3>
+                <p>Think carefully. Work through each step.</p>
+              </div>
+
+              <span class="panel-heading-icon">✦</span>
             </div>
-          </div>
 
-        </section>
-      </section>
+            <div class="practice-card">
+
+              <div class="practice-card-top">
+                <span class="practice-label">BOB'S CHALLENGE</span>
+                <span class="practice-level">BEGINNER</span>
+              </div>
+
+              <div class="practice-illustration" aria-hidden="true">
+                <span>2x + 4 = 12</span>
+                <span class="practice-decoration">?</span>
+              </div>
+
+              <h4>Ready to solve an equation?</h4>
+
+              <p>
+                Your task is to find the value of x. Bob will check your answer
+                and explain the reasoning.
+              </p>
+
+              <button id="startPractice" class="start-practice-button" type="button">
+                Start challenge <span>→</span>
+              </button>
+
+            </div>
+
+          </section>
+
+        </div>
+      </div>
 
       <footer class="bob-footer">
-        <span>🎩 Professor Bob is ready to help.</span>
-        <a href="/graph.html">Open Nexora Graph ↗</a>
+        <span>NEXORA FLOW LEARNING LAB</span>
+        <span>Powered by curiosity. Guided by Professor Bob.</span>
       </footer>
 
-    </main>
-  </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================
+       SCRIPTS
+  ====================================================== -->
 
   <script src="/bob.js"></script>
+
 </body>
 </html>
