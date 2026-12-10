@@ -1079,3 +1079,92 @@ textarea:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+/* BOB CHARACTER EXPRESSIONS */
+
+#bobEyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .1s ease;
+}
+
+#bobEyes.blink {
+  transform: scaleY(.08);
+}
+
+#bobMouth.talking {
+  animation: bobSpeaking .2s ease-in-out infinite alternate;
+}
+
+@keyframes bobSpeaking {
+  from {
+    d: path("M151 216 Q170 222 189 216");
+  }
+  to {
+    d: path("M151 211 Q170 235 189 211");
+  }
+}
+
+.bob-character.bob-welcome #bobArms {
+  animation: bobWelcome 1s ease-in-out;
+}
+
+@keyframes bobWelcome {
+  0%,100% { transform: rotate(0); }
+  30% { transform: rotate(-12deg); }
+  65% { transform: rotate(10deg); }
+}
+
+.bob-character.bob-explain #bobHead {
+  animation: bobExplain 1.2s ease-in-out;
+}
+
+@keyframes bobExplain {
+  0%,100% { transform: rotate(0); }
+  50% { transform: rotate(-7deg); }
+}
+
+.bob-character.bob-proud {
+  animation: bobProud .8s ease-in-out;
+}
+
+@keyframes bobProud {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-17px) rotate(-2deg); }
+}
+
+.bob-character.bob-teach #bobArms {
+  animation: bobTeach 1.3s ease-in-out;
+}
+
+@keyframes bobTeach {
+  0%,100% { transform: rotate(0); }
+  35% { transform: rotate(-10deg); }
+  70% { transform: rotate(8deg); }
+}
+
+.bob-character.bob-excited {
+  animation: bobExcited .7s ease-in-out;
+}
+
+@keyframes bobExcited {
+  0%,100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-22px) rotate(4deg); }
+  70% { transform: translateY(-8px) rotate(-3deg); }
+}
+
+.cutscene.leaving {
+  animation: cutsceneExit .5s ease forwards;
+}
+
+@keyframes cutsceneExit {
+  to {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+}
+
+.bob-composer button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
