@@ -2,17 +2,13 @@
 (() => {
   "use strict";
 
-  /* =====================================================
-     BOB THE BRAIN — ANIMATED PROFESSOR ENGINE
-     Walking • Fourth-wall dialogue • Interactive tutorial
-     Tutoring • Lessons • Practice • Persistent progress
-  ===================================================== */
+  /* =========================================
+     BOB THE BRAIN 2.0
+     Animated professor + fourth-wall tutorial
+  ========================================= */
 
-  const $ = (selector, root = document) =>
-    root.querySelector(selector);
-
-  const $$ = (selector, root = document) =>
-    [...root.querySelectorAll(selector)];
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
   const INTRO_KEY = "nexora_bob_intro_seen";
   const TUTORIAL_KEY = "nexora_bob_tutorial_seen";
@@ -26,9 +22,7 @@
   const skipButton = $("#skipCutscene");
   const replayButton = $("#replayIntro");
 
-  const bobCharacter = $("#bobCharacter");
-  const bobHead = $("#bobHead");
-  const bobArms = $("#bobArms");
+  const originalBob = $("#bobCharacter");
   const bobEyes = $("#bobEyes");
   const bobMouth = $("#bobMouth");
 
@@ -37,6 +31,29 @@
   const input = $("#bobInput");
   const sendButton = $("#bobSend");
 
+  const INTRO_SCENES = [
+    {
+      text: "Well, well, well! A curious mind has entered my classroom! The name's Bob. Bob The Brain!",
+      action: "welcome"
+    },
+    {
+      text: "Now, I must say, mathematics has developed quite an unfair reputation. Complicated? Perhaps. Impossible? Absolutely not!",
+      action: "explain"
+    },
+    {
+      text: "Every problem has a solution. Sometimes it just needs patience, a clever approach, and a rather excellent professor!",
+      action: "proud"
+    },
+    {
+      text: "I'll guide you through lessons, explain difficult questions, give you challenges, and help you understand every step.",
+      action: "teach"
+    },
+    {
+      text: "So! Shall we begin? Take your seat, open that curious mind of yours, and let's make those numbers behave!",
+      action: "excited"
+    }
+  ];
+
   let currentScene = 0;
   let typingTimer = null;
   let typing = false;
@@ -44,19 +61,20 @@
   let currentTab = "tutor";
   let waitingForAnswer = false;
   let practiceActive = false;
-  let practiceAttempts = 0;
+  let practiceSolved = false;
+  let blinkTimer = null;
+  let guide = null;
+  let guideBubble = null;
   let tutorialIndex = 0;
   let tutorialActive = false;
-  let blinkInterval = null;
-  let idleTimer = null;
-  let reactionTimer = null;
-  let bobIsMoving = false;
+  let tutorialCompleted = false;
+  let currentGuideAction = "idle";
 
   let stats = loadStats();
 
-  /* =====================================================
+  /* =========================================
      STORAGE
-  ===================================================== */
+  ========================================= */
 
   function safeGet(key) {
     try {
@@ -82,79 +100,97 @@
     return safeGet(TUTORIAL_KEY) === "true";
   }
 
-  /* =====================================================
+  /* =========================================
      CHARACTER ACTIONS
-  ===================================================== */
-
-  const characterClasses = [
-    "bob-welcome",
-    "bob-explain",
-    "bob-proud",
-    "bob-teach",
-    "bob-excited",
-    "bob-thinking",
-    "bob-surprised",
-    "bob-disappointed",
-    "bob-walking",
-    "bob-pointing",
-    "bob-sneaking",
-    "bob-talking",
-    "bob-wave",
-    "bob-celebrate"
-  ];
+  ========================================= */
 
   function characterAction(action) {
-    if (!bobCharacter) return;
+    if (!originalBob) return;
 
-    characterClasses.forEach(className => {
-      bobCharacter.classList.remove(className);
-    });
+    const actions = [
+      "welcome",
+      "explain",
+      "proud",
+      "teach",
+      "excited",
+      "thinking",
+      "surprised",
+      "point",
+      "wave",
+      "talking"
+    ];
 
-    void bobCharacter.getBoundingClientRect();
+    originalBob.classList.remove(
+      ...actions.map(name => `bob-${name}`)
+    );
 
-    bobCharacter.classList.add(`bob-${action}`);
+    void originalBob.getBoundingClientRect();
 
-    bobCharacter.dataset.action = action;
-
-    if (bobMouth) {
-      bobMouth.classList.add("talking");
-
-      clearTimeout(reactionTimer);
-
-      reactionTimer = setTimeout(() => {
-        bobMouth.classList.remove("talking");
-      }, 2200);
-    }
+    originalBob.classList.add(`bob-${action}`);
+    originalBob.dataset.action = action;
   }
 
-  function blink() {
-    if (!bobEyes) return;
+  function guideAction(action) {
+    if (!guide) return;
+
+    currentGuideAction = action;
+
+    const actions = [
+      "idle",
+      "walking",
+      "talking",
+      "pointing",
+      "thinking",
+      "surprised",
+      "proud",
+      "waving",
+      "sneaking"
+    ];
+
+    guide.classList.remove(
+      ...actions.map(name => `guide-${name}`)
+    );
+
+    void guide.offsetWidth;
+    guide.classList.add(`guide-${action}`);
+  }
+
+  function blinkOriginal() {
+    if (!bobEyes || !cutscene || cutscene.hidden) return;
 
     bobEyes.classList.add("blink");
 
     setTimeout(() => {
       bobEyes.classList.remove("blink");
-    }, 140);
+    }, 150);
   }
 
   function startBlinking() {
     stopBlinking();
 
-    blinkInterval = setInterval(() => {
-      blink();
-    }, 2500 + Math.random() * 3000);
+    blinkTimer = setInterval(() => {
+      blinkOriginal();
+
+      if (guide && !guide.classList.contains("guide-hidden")) {
+        guide.classList.add("guide-blink");
+
+        setTimeout(() => {
+          guide?.classList.remove("guide-blink");
+        }, 150);
+      }
+    }, 2800 + Math.random() * 2200);
   }
 
   function stopBlinking() {
-    if (blinkInterval) {
-      clearInterval(blinkInterval);
-      blinkInterval = null;
+    if (blinkTimer) {
+      clearInterval(blinkTimer);
+      blinkTimer = null;
     }
   }
 
-  /* =====================================================
+  /* =========================================
      TYPEWRITER
-  ===================================================== */
+  ========================================= */
 
   function stopTyping() {
     if (typingTimer) {
@@ -186,56 +222,30 @@
     }, speed);
   }
 
-  function finishTyping(element) {
-    if (!typing) return;
+  function completeTyping(element) {
+    if (!typing || !element) return;
 
     stopTyping();
-
-    if (element) {
-      element.textContent = activeDialogue;
-    }
+    element.textContent = activeDialogue;
   }
 
-  /* =====================================================
-     ORIGINAL INTRODUCTION CUTSCENE
-  ===================================================== */
-
-  const scenes = [
-    {
-      text: "Well, well, well! A curious mind has entered my classroom! The name's Bob. Bob The Brain!",
-      action: "welcome"
-    },
-    {
-      text: "Now, I must say, mathematics has developed quite an unfair reputation. Complicated? Perhaps. Impossible? Absolutely not!",
-      action: "explain"
-    },
-    {
-      text: "Every problem has a solution. Sometimes it just needs a little patience, a clever approach, and a rather excellent professor!",
-      action: "proud"
-    },
-    {
-      text: "I'll guide you through lessons, explain difficult questions, give you challenges, and help you understand every step.",
-      action: "teach"
-    },
-    {
-      text: "So! Shall we begin? Take your seat, open that curious mind of yours, and let's make those numbers behave!",
-      action: "excited"
-    }
-  ];
+  /* =========================================
+     ORIGINAL INTRO CUTSCENE
+  ========================================= */
 
   function updateIntroProgress() {
     if (progress) {
       progress.textContent =
-        `INTRODUCTION · ${currentScene + 1} / ${scenes.length}`;
+        `INTRODUCTION · ${currentScene + 1} / ${INTRO_SCENES.length}`;
     }
   }
 
   function showIntroScene(index) {
-    if (index < 0 || index >= scenes.length) return;
+    if (index < 0 || index >= INTRO_SCENES.length) return;
 
     currentScene = index;
 
-    const scene = scenes[index];
+    const scene = INTRO_SCENES[index];
 
     updateIntroProgress();
     characterAction(scene.action);
@@ -243,7 +253,7 @@
 
     if (nextButton) {
       nextButton.textContent =
-        index === scenes.length - 1
+        index === INTRO_SCENES.length - 1
           ? "Enter classroom →"
           : "Continue →";
     }
@@ -251,636 +261,19 @@
 
   function nextIntroScene() {
     if (typing) {
-      finishTyping(dialogue);
+      completeTyping(dialogue);
       return;
     }
 
-    if (currentScene < scenes.length - 1) {
+    if (currentScene < INTRO_SCENES.length - 1) {
       showIntroScene(currentScene + 1);
     } else {
-      finishCutscene();
+      finishIntro();
     }
   }
 
-  /* =====================================================
-     BOB'S ROAMING CHARACTER LAYER
-
-     The original SVG is moved, not cloned.
-     This preserves its original appearance and IDs.
-  ===================================================== */
-
-  let characterPlaceholder = null;
-  let roamingLayer = null;
-  let roamingBubble = null;
-  let roamingBubbleText = null;
-  let tutorialPanel = null;
-
-  function createRoamingLayer() {
-    if (roamingLayer) return;
-
-    if (bobCharacter && bobCharacter.parentNode) {
-      characterPlaceholder = document.createComment(
-        "Bob character original position"
-      );
-
-      bobCharacter.parentNode.insertBefore(
-        characterPlaceholder,
-        bobCharacter
-      );
-    }
-
-    roamingLayer = document.createElement("div");
-    roamingLayer.className = "bob-roamer-layer";
-    roamingLayer.id = "bobRoamerLayer";
-
-    roamingBubble = document.createElement("div");
-    roamingBubble.className = "bob-roamer-bubble";
-    roamingBubble.id = "bobRoamerBubble";
-
-    roamingBubbleText = document.createElement("p");
-    roamingBubbleText.className = "bob-roamer-text";
-
-    roamingBubble.appendChild(roamingBubbleText);
-
-    roamingLayer.appendChild(roamingBubble);
-
-    if (bobCharacter) {
-      bobCharacter.classList.add("bob-roaming-character");
-      bobCharacter.style.position = "absolute";
-      bobCharacter.style.width = "210px";
-      bobCharacter.style.height = "auto";
-      bobCharacter.style.maxWidth = "none";
-      bobCharacter.style.pointerEvents = "none";
-
-      roamingLayer.appendChild(bobCharacter);
-    }
-
-    document.body.appendChild(roamingLayer);
-
-    roamingLayer.hidden = true;
-  }
-
-  function showRoamingLayer() {
-    createRoamingLayer();
-
-    if (roamingLayer) {
-      roamingLayer.hidden = false;
-    }
-
-    startBlinking();
-  }
-
-  function hideRoamingLayer() {
-    if (roamingLayer) {
-      roamingLayer.hidden = true;
-    }
-  }
-
-  function restoreCharacterToCutscene() {
-    if (
-      bobCharacter &&
-      characterPlaceholder &&
-      characterPlaceholder.parentNode
-    ) {
-      characterPlaceholder.parentNode.insertBefore(
-        bobCharacter,
-        characterPlaceholder
-      );
-
-      characterPlaceholder.remove();
-      characterPlaceholder = null;
-    }
-
-    if (roamingLayer) {
-      roamingLayer.remove();
-      roamingLayer = null;
-      roamingBubble = null;
-      roamingBubbleText = null;
-    }
-
-    if (bobCharacter) {
-      bobCharacter.classList.remove("bob-roaming-character");
-      bobCharacter.removeAttribute("style");
-    }
-  }
-
-  /* =====================================================
-     WALKING AND SCREEN MOVEMENT
-  ===================================================== */
-
-  function clamp(value, min, max) {
-    return Math.max(min, Math.min(max, value));
-  }
-
-  function setBobPosition(x, y) {
-    if (!bobCharacter || !roamingLayer) return;
-
-    const maxX = Math.max(
-      10,
-      window.innerWidth - 225
-    );
-
-    const maxY = Math.max(
-      20,
-      window.innerHeight - 340
-    );
-
-    bobCharacter.style.left =
-      `${clamp(x, 10, maxX)}px`;
-
-    bobCharacter.style.top =
-      `${clamp(y, 20, maxY)}px`;
-  }
-
-  function walkBobTo(x, y, action = "walking") {
-    if (!bobCharacter || !roamingLayer) {
-      return Promise.resolve();
-    }
-
-    const currentX =
-      parseFloat(bobCharacter.style.left) || 20;
-
-    const currentY =
-      parseFloat(bobCharacter.style.top) || 20;
-
-    const distance = Math.hypot(
-      x - currentX,
-      y - currentY
-    );
-
-    const duration = clamp(
-      distance * 3,
-      550,
-      1900
-    );
-
-    const facingLeft = x < currentX;
-
-    bobCharacter.style.transition =
-      `left ${duration}ms cubic-bezier(.2,.75,.25,1), top ${duration}ms cubic-bezier(.2,.75,.25,1), transform .3s ease`;
-
-    bobCharacter.style.transform =
-      facingLeft ? "scaleX(-1)" : "scaleX(1)";
-
-    bobIsMoving = true;
-    characterAction(action);
-
-    setBobPosition(x, y);
-
-    return new Promise(resolve => {
-      setTimeout(() => {
-        bobIsMoving = false;
-        resolve();
-      }, duration);
-    });
-  }
-
-  function positionBobNear(target) {
-    if (!target) {
-      return walkBobTo(
-        window.innerWidth - 235,
-        window.innerHeight - 350,
-        "walking"
-      );
-    }
-
-    const rect = target.getBoundingClientRect();
-
-    const bobWidth = 210;
-    const bobHeight = 320;
-
-    let x = rect.left + rect.width / 2 - bobWidth / 2;
-    let y = rect.bottom + 15;
-
-    if (y + bobHeight > window.innerHeight - 15) {
-      y = rect.top - bobHeight - 10;
-    }
-
-    if (y < 10) {
-      y = window.innerHeight - bobHeight - 15;
-    }
-
-    if (x + bobWidth > window.innerWidth - 10) {
-      x = window.innerWidth - bobWidth - 10;
-    }
-
-    if (x < 10) {
-      x = 10;
-    }
-
-    return walkBobTo(x, y);
-  }
-
-  function bobEntrance() {
-    if (!bobCharacter) return;
-
-    setBobPosition(
-      -220,
-      window.innerHeight - 350
-    );
-
-    bobCharacter.style.transition = "none";
-    bobCharacter.style.transform = "scaleX(1)";
-
-    void bobCharacter.offsetWidth;
-
-    walkBobTo(
-      35,
-      window.innerHeight - 350,
-      "welcome"
-    );
-  }
-
-  /* =====================================================
-     FOURTH-WALL DIALOGUE
-  ===================================================== */
-
-  function bobSpeaks(text, action = "explain", speed = 23) {
-    if (!roamingBubble || !roamingBubbleText) return;
-
-    roamingBubble.hidden = false;
-
-    characterAction(action);
-
-    typeText(roamingBubbleText, text, speed);
-  }
-
-  function bobStopsSpeaking() {
-    if (roamingBubble) {
-      roamingBubble.hidden = true;
-    }
-
+  function finishIntro() {
     stopTyping();
-  }
-
-  function bobReact(text, action = "surprised") {
-    if (tutorialActive) return;
-
-    bobSpeaks(text, action);
-
-    setTimeout(() => {
-      if (!tutorialActive) {
-        bobStopsSpeaking();
-        characterAction("welcome");
-      }
-    }, 4000);
-  }
-
-  function addReplayTutorialButton() {
-    if ($("#replayBobTutorial")) return;
-
-    const topbar = $(".bob-topbar");
-    if (!topbar) return;
-
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.id = "replayBobTutorial";
-    button.className = "topbar-button";
-    button.textContent = "Replay Tutorial";
-
-    button.addEventListener("click", startTutorial);
-
-    const replayIntroButton = $("#replayIntro");
-
-    if (replayIntroButton) {
-      replayIntroButton.insertAdjacentElement(
-        "beforebegin",
-        button
-      );
-    } else {
-      topbar.appendChild(button);
-    }
-  }
-
-  /* =====================================================
-     INTERACTIVE TUTORIAL UI
-  ===================================================== */
-
-  const tutorialSteps = [
-    {
-      title: "WELCOME TO MY CLASSROOM!",
-      text: "Right! Here we are. Your very own mathematics classroom. And yes, I decorated it myself. Well... most of it.",
-      target: ".workspace-welcome",
-      tab: "tutor",
-      action: "welcome"
-    },
-    {
-      title: "ASK YOUR PROFESSOR",
-      text: "This is where you ask me absolutely anything about mathematics. Go on, type a question! I promise not to judge. Much.",
-      target: "#bobForm",
-      tab: "tutor",
-      action: "pointing"
-    },
-    {
-      title: "YOUR PERSONAL LESSONS",
-      text: "Algebra, geometry, fractions and more! Pick a subject and I'll guide you through it. No mysterious mathematical nonsense left unexplained.",
-      target: ".lesson-card",
-      tab: "lessons",
-      action: "teach"
-    },
-    {
-      title: "A LITTLE CHALLENGE!",
-      text: "A professor must occasionally test his students. That's me. I'm the professor. You're the student. Let's try some practice questions!",
-      target: "#startPractice",
-      tab: "practice",
-      action: "excited"
-    },
-    {
-      title: "THE WORLD OF GRAPHS",
-      text: "And finally, Nexora Graph! A place to explore equations visually. Curves, coordinates, functions... oh, this is going to be splendid!",
-      target: 'a[href="/graph.html"]',
-      tab: "tutor",
-      action: "proud"
-    },
-    {
-      title: "THAT'S THE TOUR!",
-      text: "And that's your classroom! You know where everything is. I'll be wandering around, keeping an eye on things. Not in a creepy way. Probably.",
-      target: ".workspace-welcome",
-      tab: "tutor",
-      action: "celebrate"
-    }
-  ];
-
-  function createTutorialPanel() {
-    if (tutorialPanel) return;
-
-    tutorialPanel = document.createElement("section");
-    tutorialPanel.className = "bob-tutorial-panel";
-    tutorialPanel.id = "bobTutorialPanel";
-
-    tutorialPanel.innerHTML = `
-      <div class="bob-tutorial-topline">
-        <span class="bob-tutorial-label">PROFESSOR BOB · CLASSROOM TOUR</span>
-        <span class="bob-tutorial-counter" id="bobTutorialCounter">1 / 6</span>
-      </div>
-      <h2 id="bobTutorialTitle">WELCOME!</h2>
-      <p id="bobTutorialText"></p>
-      <div class="bob-tutorial-progress">
-        <span id="bobTutorialProgress"></span>
-      </div>
-      <div class="bob-tutorial-actions">
-        <button type="button" class="bob-tour-skip" id="bobTourSkip">
-          Skip tutorial
-        </button>
-        <button type="button" class="bob-tour-next" id="bobTourNext">
-          Continue →
-        </button>
-      </div>
-    `;
-
-    document.body.appendChild(tutorialPanel);
-
-    $("#bobTourNext", tutorialPanel)
-      .addEventListener("click", nextTutorialStep);
-
-    $("#bobTourSkip", tutorialPanel)
-      .addEventListener("click", finishTutorial);
-  }
-
-  function clearTutorialHighlights() {
-    $$(".bob-tour-highlight").forEach(element => {
-      element.classList.remove("bob-tour-highlight");
-    });
-
-    $$(".bob-tour-focus").forEach(element => {
-      element.classList.remove("bob-tour-focus");
-    });
-  }
-
-  function getTutorialTarget(selector) {
-    if (!selector) return null;
-
-    return $(selector);
-  }
-
-  async function showTutorialStep(index) {
-    if (!tutorialPanel) createTutorialPanel();
-
-    if (index < 0 || index >= tutorialSteps.length) {
-      finishTutorial();
-      return;
-    }
-
-    tutorialIndex = index;
-
-    const step = tutorialSteps[index];
-
-    clearTutorialHighlights();
-
-    switchTab(step.tab);
-
-    const target = getTutorialTarget(step.target);
-
-    const title = $("#bobTutorialTitle");
-    const text = $("#bobTutorialText");
-    const counter = $("#bobTutorialCounter");
-    const progressBar = $("#bobTutorialProgress");
-    const next = $("#bobTourNext");
-
-    if (title) title.textContent = step.title;
-    if (text) text.textContent = step.text;
-
-    if (counter) {
-      counter.textContent =
-        `${index + 1} / ${tutorialSteps.length}`;
-    }
-
-    if (progressBar) {
-      progressBar.style.width =
-        `${((index + 1) / tutorialSteps.length) * 100}%`;
-    }
-
-    if (next) {
-      next.textContent =
-        index === tutorialSteps.length - 1
-          ? "Finish tour ✓"
-          : "Continue →";
-    }
-
-    tutorialPanel.hidden = false;
-
-    if (target) {
-      target.classList.add("bob-tour-highlight");
-
-      target.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-
-      await new Promise(resolve => setTimeout(resolve, 350));
-
-      await positionBobNear(target);
-    } else {
-      await positionBobNear(null);
-    }
-
-    characterAction(step.action);
-
-    bobSpeaks(step.text, step.action);
-  }
-
-  function startTutorial() {
-    if (!workspace) return;
-
-    clearTimeout(idleTimer);
-
-    tutorialActive = true;
-    tutorialIndex = 0;
-
-    workspace.hidden = false;
-
-    showRoamingLayer();
-    createTutorialPanel();
-
-    tutorialPanel.hidden = false;
-
-    bobEntrance();
-
-    setTimeout(() => {
-      showTutorialStep(0);
-    }, 850);
-  }
-
-  function nextTutorialStep() {
-    if (typing) {
-      finishTyping(roamingBubbleText);
-      return;
-    }
-
-    if (tutorialIndex < tutorialSteps.length - 1) {
-      showTutorialStep(tutorialIndex + 1);
-    } else {
-      finishTutorial();
-    }
-  }
-
-  function finishTutorial() {
-    tutorialActive = false;
-
-    clearTutorialHighlights();
-    bobStopsSpeaking();
-
-    if (tutorialPanel) {
-      tutorialPanel.hidden = true;
-    }
-
-    safeSet(TUTORIAL_KEY, "true");
-
-    switchTab("tutor");
-
-    bobSpeaks(
-      "Splendid! You're officially ready. Now, what shall we learn today?",
-      "celebrate"
-    );
-
-    scheduleIdleMovement();
-  }
-
-  /* =====================================================
-     IDLE CHARACTER BEHAVIOUR
-  ===================================================== */
-
-  const idleLines = [
-    "Psst. Yes, you. Have you tried solving something today?",
-    "I wonder if anyone has discovered the secret beauty of algebra yet.",
-    "A good mathematician always asks questions. A great one asks me.",
-    "I say, that graph over there looks rather interesting.",
-    "Don't mind me. Just supervising the mathematics.",
-    "You know, I once solved an equation so difficult that even I was impressed.",
-    "Remember: mistakes are simply discoveries wearing disguises."
-  ];
-
-  function scheduleIdleMovement() {
-    clearTimeout(idleTimer);
-
-    if (tutorialActive || document.hidden) return;
-
-    idleTimer = setTimeout(async () => {
-      if (tutorialActive || document.hidden || bobIsMoving) {
-        scheduleIdleMovement();
-        return;
-      }
-
-      const x = Math.random() *
-        Math.max(20, window.innerWidth - 240);
-
-      const y = window.innerHeight - 345;
-
-      await walkBobTo(x, y, "walking");
-
-      if (Math.random() > 0.45) {
-        const line =
-          idleLines[Math.floor(Math.random() * idleLines.length)];
-
-        bobSpeaks(line, "explain");
-
-        setTimeout(() => {
-          if (!tutorialActive) bobStopsSpeaking();
-        }, 4300);
-      }
-
-      scheduleIdleMovement();
-    }, 18000 + Math.random() * 18000);
-  }
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      clearTimeout(idleTimer);
-    } else if (!tutorialActive) {
-      scheduleIdleMovement();
-    }
-  });
-
-  window.addEventListener("resize", () => {
-    if (!bobCharacter || !roamingLayer || roamingLayer.hidden) return;
-
-    const x = parseFloat(bobCharacter.style.left) || 20;
-    const y = parseFloat(bobCharacter.style.top) || 20;
-
-    setBobPosition(x, y);
-  });
-
-  /* =====================================================
-     REACTIONS TO THE STUDENT
-  ===================================================== */
-
-  document.addEventListener("click", event => {
-    if (tutorialActive || !roamingLayer || roamingLayer.hidden) {
-      return;
-    }
-
-    const button = event.target.closest("button");
-
-    if (!button || button.disabled) return;
-
-    if (button.id === "bobSend") {
-      bobReact("Excellent! A question. My favourite kind of interruption.", "excited");
-      return;
-    }
-
-    if (button.classList.contains("lesson-card")) {
-      bobReact("Ah! A student with academic ambition. Wonderful!", "proud");
-      return;
-    }
-
-    if (button.id === "startPractice") {
-      bobReact("Oho! Feeling brave, are we? Let's see what you've got.", "excited");
-      return;
-    }
-
-    if (button.id === "replayBobTutorial") {
-      return;
-    }
-  });
-
-  /* =====================================================
-     CUTSCENE COMPLETION AND REPLAY
-  ===================================================== */
-
-  function finishCutscene() {
-    stopTyping();
-    stopBlinking();
 
     safeSet(INTRO_KEY, "true");
 
@@ -892,113 +285,527 @@
       if (cutscene) cutscene.hidden = true;
       if (workspace) workspace.hidden = false;
 
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-      });
-
-      showRoamingLayer();
-      addReplayTutorialButton();
+      switchTab("tutor");
 
       if (!hasSeenTutorial()) {
         startTutorial();
       } else {
-        bobEntrance();
-        switchTab("tutor");
-        scheduleIdleMovement();
+        showGuide();
+        guideAction("waving");
+        sayAsBob("Ah! You're back! Ready to make some mathematical mischief?");
       }
     }, 500);
+  }
+
+  function skipIntro() {
+    stopTyping();
+    finishIntro();
   }
 
   function replayIntro() {
     stopTyping();
     stopBlinking();
-
-    clearTimeout(idleTimer);
-
-    tutorialActive = false;
-
-    if (tutorialPanel) {
-      tutorialPanel.hidden = true;
-    }
-
-    clearTutorialHighlights();
-    restoreCharacterToCutscene();
+    endTutorial(false);
+    hideGuide();
 
     if (workspace) workspace.hidden = true;
-    if (cutscene) cutscene.hidden = false;
-
-    cutscene?.classList.remove("leaving");
-    cutscene?.classList.add("entering");
-
-    const heading = $(".cutscene-heading");
-
-    if (heading) {
-      heading.style.animation = "none";
-      void heading.offsetWidth;
-      heading.style.animation = "";
+    if (cutscene) {
+      cutscene.hidden = false;
+      cutscene.classList.remove("leaving", "entering");
+      void cutscene.offsetWidth;
+      cutscene.classList.add("entering");
     }
 
     currentScene = 0;
-
     showIntroScene(0);
     startBlinking();
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   nextButton?.addEventListener("click", nextIntroScene);
-
-  skipButton?.addEventListener("click", finishCutscene);
-
+  skipButton?.addEventListener("click", skipIntro);
   replayButton?.addEventListener("click", replayIntro);
 
   dialogue?.addEventListener("click", () => {
-    finishTyping(dialogue);
+    completeTyping(dialogue);
   });
 
-  /* =====================================================
-     FIRST VISIT INITIALIZATION
-  ===================================================== */
+  /* =========================================
+     BOB'S WALKING CHARACTER
+     A separate animated copy of the SVG
+  ========================================= */
+
+  function removeDuplicateIds(element) {
+    if (element.removeAttribute) {
+      element.removeAttribute("id");
+    }
+
+    element.querySelectorAll("[id]").forEach(child => {
+      child.removeAttribute("id");
+    });
+  }
+
+  function createGuide() {
+    if (guide || !originalBob) return;
+
+    guide = document.createElement("div");
+    guide.id = "bobGuide";
+    guide.className = "bob-guide guide-hidden";
+
+    const characterHolder = document.createElement("div");
+    characterHolder.className = "bob-guide-character";
+
+    const clone = originalBob.cloneNode(true);
+    clone.removeAttribute("id");
+    removeDuplicateIds(clone);
+    clone.classList.add("bob-guide-svg");
+
+    characterHolder.appendChild(clone);
+    guide.appendChild(characterHolder);
+    document.body.appendChild(guide);
+
+    guideBubble = document.createElement("section");
+    guideBubble.id = "bobGuideBubble";
+    guideBubble.className = "bob-guide-bubble";
+    guideBubble.setAttribute("aria-live", "polite");
+
+    const bubbleName = document.createElement("strong");
+    bubbleName.className = "guide-bubble-name";
+    bubbleName.textContent = "PROFESSOR BOB";
+
+    const bubbleText = document.createElement("p");
+    bubbleText.className = "guide-bubble-text";
+
+    const controls = document.createElement("div");
+    controls.className = "guide-bubble-controls";
+
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "guide-skip";
+    skip.textContent = "Skip tutorial";
+
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "guide-next";
+    next.textContent = "Continue →";
+
+    controls.append(skip, next);
+    guideBubble.append(bubbleName, bubbleText, controls);
+    document.body.appendChild(guideBubble);
+
+    skip.addEventListener("click", () => {
+      completeTutorial();
+    });
+
+    next.addEventListener("click", () => {
+      nextTutorialStep();
+    });
+
+    guide.addEventListener("click", () => {
+      if (!tutorialActive) {
+        fourthWallMoment();
+      }
+    });
+  }
+
+  function showGuide() {
+    createGuide();
+
+    if (!guide) return;
+
+    guide.classList.remove("guide-hidden");
+    guide.classList.add("guide-visible");
+  }
+
+  function hideGuide() {
+    guide?.classList.add("guide-hidden");
+    guideBubble?.classList.remove("bubble-visible");
+  }
+
+  function sayAsBob(text, options = {}) {
+    createGuide();
+    showGuide();
+
+    const bubbleText = $(".guide-bubble-text", guideBubble);
+    const next = $(".guide-next", guideBubble);
+    const skip = $(".guide-skip", guideBubble);
+
+    if (!bubbleText) return;
+
+    guideBubble.classList.add("bubble-visible");
+    guideBubble.classList.toggle("bubble-tutorial", Boolean(options.tutorial));
+
+    typeText(bubbleText, text, options.speed || 22);
+
+    if (next) next.hidden = !options.tutorial;
+    if (skip) skip.hidden = !options.tutorial;
+
+    guideAction(options.action || "talking");
+    positionBubble();
+  }
+
+  function positionBubble() {
+    if (!guide || !guideBubble) return;
+
+    const characterRect = guide.getBoundingClientRect();
+
+    const bubbleWidth = Math.min(360, window.innerWidth - 32);
+    const left = Math.max(
+      16,
+      Math.min(
+        window.innerWidth - bubbleWidth - 16,
+        characterRect.left + characterRect.width / 2 - bubbleWidth / 2
+      )
+    );
+
+    guideBubble.style.width = `${bubbleWidth}px`;
+    guideBubble.style.left = `${left}px`;
+
+    const top = Math.max(
+      12,
+      characterRect.top - guideBubble.offsetHeight - 16
+    );
+
+    guideBubble.style.top = `${top}px`;
+  }
+
+  function walkTo(target, options = {}) {
+    return new Promise(resolve => {
+      showGuide();
+
+      const duration = options.duration || 1100;
+      let destination = options.side === "left"
+        ? 24
+        : window.innerWidth - 190;
+
+      if (target) {
+        const rect = typeof target === "string"
+          ? $(target)?.getBoundingClientRect()
+          : target.getBoundingClientRect();
+
+        if (rect) {
+          destination = rect.left + rect.width / 2 - 75;
+
+          if (options.side === "left") {
+            destination = rect.left - 145;
+          }
+
+          if (options.side === "right") {
+            destination = rect.right + 10;
+          }
+        }
+      }
+
+      destination = Math.max(
+        8,
+        Math.min(window.innerWidth - 155, destination)
+      );
+
+      guideAction("walking");
+      guide.style.transition =
+        `left ${duration}ms cubic-bezier(.2,.75,.2,1), bottom 500ms ease`;
+
+      guide.style.left = `${destination}px`;
+
+      setTimeout(() => {
+        guideAction(options.action || "idle");
+        positionBubble();
+        resolve();
+      }, duration);
+    });
+  }
+
+  function pointAt(target) {
+    if (!target || !guide) return;
+
+    guideAction("pointing");
+
+    const element = typeof target === "string" ? $(target) : target;
+
+    if (element) {
+      element.classList.add("bob-guide-highlight");
+
+      setTimeout(() => {
+        element.classList.remove("bob-guide-highlight");
+      }, 2600);
+    }
+  }
+
+  /* =========================================
+     FOURTH-WALL MOMENTS
+  ========================================= */
+
+  const fourthWallLines = [
+    "Psst. Yes, you. Behind the screen. I can see your cursor moving about.",
+    "Do you realise how strange it is teaching mathematics to someone through a rectangle? Remarkable technology.",
+    "I was going to use a chalkboard, but apparently we're using pixels today. Progress!",
+    "A little secret: I rehearse these explanations when nobody is watching. Don't tell the students.",
+    "You're still there, aren't you? Excellent. I was beginning to think I was talking to the wallpaper."
+  ];
+
+  let fourthWallIndex = 0;
+
+  function fourthWallMoment() {
+    const line = fourthWallLines[fourthWallIndex % fourthWallLines.length];
+    fourthWallIndex++;
+
+    guideAction("surprised");
+    sayAsBob(line, { action: "talking" });
+  }
+
+  let lastMouseMove = 0;
+
+  document.addEventListener("mousemove", event => {
+    const now = Date.now();
+
+    if (!guide || tutorialActive || now - lastMouseMove < 120) return;
+
+    lastMouseMove = now;
+
+    const rect = guide.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+
+    guide.classList.toggle("guide-looking-left", event.clientX < center);
+    guide.classList.toggle("guide-looking-right", event.clientX >= center);
+  });
+
+  /* =========================================
+     INTERACTIVE TUTORIAL
+  ========================================= */
+
+  const tutorialSteps = [
+    {
+      text: "Right! Before we begin, allow me to show you around. And please, do keep up. I walk rather quickly.",
+      target: null,
+      action: "welcome",
+      side: "left"
+    },
+    {
+      text: "This is our classroom. You can ask me questions here. Anything mathematical that's confusing you, type it into that box!",
+      target: "#bobInput",
+      action: "point",
+      side: "right",
+      tab: "tutor"
+    },
+    {
+      text: "Splendid! You can also explore lessons. Algebra, geometry, fractions and even calculus. A whole universe of numbers!",
+      target: ".lesson-card",
+      action: "teach",
+      side: "left",
+      tab: "lessons"
+    },
+    {
+      text: "And here is the practice area. This is where you test your knowledge. Don't worry about mistakes. I make them too. Occasionally.",
+      target: "#startPractice",
+      action: "thinking",
+      side: "right",
+      tab: "practice"
+    },
+    {
+      text: "One more thing! Our graphing laboratory is just a click away. You can explore equations and see mathematics come to life.",
+      target: 'a[href="/graph.html"]',
+      action: "proud",
+      side: "left",
+      tab: "tutor"
+    },
+    {
+      text: "And that concludes my grand tour! The classroom is yours. Ask questions, explore lessons, practise, and remember: I am always around. Yes, even when you think I'm not watching.",
+      target: null,
+      action: "excited",
+      side: "right",
+      final: true
+    }
+  ];
+
+  async function startTutorial() {
+    if (tutorialActive) return;
+
+    createGuide();
+    showGuide();
+
+    tutorialActive = true;
+    tutorialCompleted = false;
+    tutorialIndex = 0;
+
+    document.body.classList.add("bob-tutorial-active");
+
+    const bubbleText = $(".guide-bubble-text", guideBubble);
+    if (bubbleText) bubbleText.textContent = "";
+
+    await walkTo(null, { side: "left", duration: 700 });
+    showTutorialStep(0);
+  }
+
+  async function showTutorialStep(index) {
+    if (!tutorialActive) return;
+
+    if (index >= tutorialSteps.length) {
+      completeTutorial();
+      return;
+    }
+
+    tutorialIndex = index;
+
+    const step = tutorialSteps[index];
+
+    if (step.tab) {
+      switchTab(step.tab);
+    }
+
+    const target = step.target ? $(step.target) : null;
+
+    if (target) {
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+        inline: "nearest"
+      });
+    }
+
+    await walkTo(target, {
+      side: step.side,
+      action: step.action,
+      duration: 900
+    });
+
+    if (!tutorialActive) return;
+
+    if (target) pointAt(target);
+
+    sayAsBob(step.text, {
+      tutorial: true,
+      action: step.action
+    });
+
+    const next = $(".guide-next", guideBubble);
+
+    if (next) {
+      next.textContent = step.final ? "Enter classroom →" : "Continue →";
+    }
+  }
+
+  function nextTutorialStep() {
+    if (!tutorialActive) return;
+
+    const bubbleText = $(".guide-bubble-text", guideBubble);
+
+    if (typing) {
+      completeTyping(bubbleText);
+      return;
+    }
+
+    showTutorialStep(tutorialIndex + 1);
+  }
+
+  function completeTutorial() {
+    if (!tutorialActive) return;
+
+    tutorialActive = false;
+    tutorialCompleted = true;
+
+    safeSet(TUTORIAL_KEY, "true");
+
+    document.body.classList.remove("bob-tutorial-active");
+
+    const highlighted = $$(".bob-guide-highlight");
+    highlighted.forEach(element => {
+      element.classList.remove("bob-guide-highlight");
+    });
+
+    sayAsBob(
+      "Excellent! Now, go on. Explore! I shall be right here. Probably judging your algebra. Only joking!",
+      { action: "proud" }
+    );
+
+    const next = $(".guide-next", guideBubble);
+    const skip = $(".guide-skip", guideBubble);
+
+    if (next) {
+      next.hidden = false;
+      next.textContent = "Let's go!";
+      next.onclick = () => {
+        guideBubble.classList.remove("bubble-visible");
+        guideAction("waving");
+      };
+    }
+
+    if (skip) skip.hidden = true;
+  }
+
+  function endTutorial(markComplete = false) {
+    tutorialActive = false;
+
+    document.body.classList.remove("bob-tutorial-active");
+
+    $$(".bob-guide-highlight").forEach(element => {
+      element.classList.remove("bob-guide-highlight");
+    });
+
+    if (markComplete) {
+      safeSet(TUTORIAL_KEY, "true");
+    }
+  }
+
+  function addReplayTutorialButton() {
+    const topbar = $(".bob-topbar");
+
+    if (!topbar || $("#replayBobTutorial")) return;
+
+    const button = document.createElement("button");
+    button.id = "replayBobTutorial";
+    button.type = "button";
+    button.className = "bob-replay-tutorial";
+    button.textContent = "Replay tutorial";
+
+    button.addEventListener("click", () => {
+      endTutorial(false);
+      startTutorial();
+    });
+
+    topbar.appendChild(button);
+  }
+
+  /* =========================================
+     INTRO INITIALIZATION
+  ========================================= */
 
   function initializeIntro() {
+    createGuide();
+    addReplayTutorialButton();
+
     if (hasSeenIntro()) {
       if (cutscene) cutscene.hidden = true;
       if (workspace) workspace.hidden = false;
 
-      showRoamingLayer();
-      addReplayTutorialButton();
+      switchTab("tutor");
 
       if (!hasSeenTutorial()) {
-        setTimeout(startTutorial, 400);
+        startTutorial();
       } else {
-        setBobPosition(
-          window.innerWidth - 235,
-          window.innerHeight - 350
+        showGuide();
+        sayAsBob(
+          "Ah! A familiar face. Welcome back to my classroom!"
         );
-
-        characterAction("welcome");
-        scheduleIdleMovement();
       }
     } else {
-      if (cutscene) cutscene.hidden = false;
-      if (workspace) workspace.hidden = true;
+      if (cutscene) {
+        cutscene.hidden = false;
+        cutscene.classList.add("entering");
+      }
 
-      cutscene?.classList.add("entering");
+      if (workspace) workspace.hidden = true;
 
       setTimeout(() => {
         showIntroScene(0);
         startBlinking();
-      }, 500);
+      }, 450);
     }
   }
 
-  /* =====================================================
-     TUTOR NAVIGATION
-  ===================================================== */
+  /* =========================================
+     TAB NAVIGATION
+  ========================================= */
 
   function switchTab(tabName) {
     currentTab = tabName;
@@ -1017,19 +824,30 @@
 
   $$(".lesson-nav").forEach(button => {
     button.addEventListener("click", () => {
-      switchTab(button.dataset.tab);
+      const tab = button.dataset.tab;
+
+      switchTab(tab);
+
+      if (!tutorialActive && Math.random() < 0.25) {
+        const comments = [
+          "Ah, exploring the classroom! Excellent choice.",
+          "A new destination! I do enjoy a curious student.",
+          "Very good. Onwards with our mathematical adventure!"
+        ];
+
+        sayAsBob(comments[Math.floor(Math.random() * comments.length)]);
+      }
     });
   });
 
-  /* =====================================================
-     MESSAGE RENDERING
-  ===================================================== */
+  /* =========================================
+     CHAT MESSAGE RENDERING
+  ========================================= */
 
   function addMessage(role, text) {
     if (!messages) return null;
 
     const article = document.createElement("article");
-
     article.className =
       role === "user"
         ? "bob-message user-message"
@@ -1043,8 +861,7 @@
     bubble.className = "message-bubble";
 
     const name = document.createElement("strong");
-    name.textContent =
-      role === "user" ? "You" : "Professor Bob";
+    name.textContent = role === "user" ? "You" : "Professor Bob";
 
     const paragraph = document.createElement("p");
     paragraph.textContent = text;
@@ -1064,19 +881,18 @@
   }
 
   function showTypingIndicator() {
-    const article = addMessage(
-      "assistant",
-      "Professor Bob is thinking..."
-    );
+    const article = addMessage("assistant", "Professor Bob is thinking...");
 
-    article?.classList.add("typing-message");
+    if (article) {
+      article.classList.add("typing-message");
+    }
 
     return article;
   }
 
-  /* =====================================================
+  /* =========================================
      PROGRESS
-  ===================================================== */
+  ========================================= */
 
   function loadStats() {
     const defaults = {
@@ -1087,13 +903,11 @@
     try {
       const saved = JSON.parse(safeGet(STATS_KEY));
 
-      if (!saved || typeof saved !== "object") {
-        return defaults;
-      }
+      if (!saved || typeof saved !== "object") return defaults;
 
       return {
-        lessonsCompleted: Number(saved.lessonsCompleted) || 0,
-        questionsAnswered: Number(saved.questionsAnswered) || 0
+        lessonsCompleted: Math.max(0, Number(saved.lessonsCompleted) || 0),
+        questionsAnswered: Math.max(0, Number(saved.questionsAnswered) || 0)
       };
     } catch {
       return defaults;
@@ -1108,31 +922,21 @@
     const lessons = $("#lessonsCompleted");
     const questions = $("#questionsAnswered");
 
-    if (lessons) {
-      lessons.textContent = stats.lessonsCompleted;
-    }
-
-    if (questions) {
-      questions.textContent = stats.questionsAnswered;
-    }
+    if (lessons) lessons.textContent = stats.lessonsCompleted;
+    if (questions) questions.textContent = stats.questionsAnswered;
   }
 
   function updateStats(type) {
-    if (type === "question") {
-      stats.questionsAnswered++;
-    }
-
-    if (type === "lesson") {
-      stats.lessonsCompleted++;
-    }
+    if (type === "question") stats.questionsAnswered++;
+    if (type === "lesson") stats.lessonsCompleted++;
 
     saveStats();
     renderStats();
   }
 
-  /* =====================================================
-     AI TUTOR CONNECTION
-  ===================================================== */
+  /* =========================================
+     AI CONNECTION
+  ========================================= */
 
   async function askBob(question) {
     const response = await fetch("/api/chat", {
@@ -1142,22 +946,24 @@
       },
       body: JSON.stringify({
         message:
-          "You are Professor Bob The Brain, a friendly, clever, slightly theatrical mathematics professor. " +
-          "You are patient, humorous, encouraging, and explain things like a video-game tutorial guide. " +
-          "Teach the student step by step. Explain the reasoning behind each mathematical step. " +
-          "Use clear examples and readable mathematical notation. " +
-          "Do not simply give an answer without explaining it. " +
-          "If the question is not mathematical, respond helpfully but keep your professor personality. " +
+          "You are Professor Bob, a friendly, clever, slightly theatrical mathematics teacher. " +
+          "Explain mathematical questions step by step, show the reasoning, and use clear examples. " +
+          "Be patient and encouraging. Never shame the student for mistakes. " +
+          "Use readable mathematical notation and explain what each step means. " +
           "The student's question is: " + question
       })
     });
 
-    const data = await response.json();
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("The classroom returned an unreadable response.");
+    }
 
     if (!response.ok) {
-      throw new Error(
-        data.error || "Bob could not connect to the classroom."
-      );
+      throw new Error(data.error || "Bob could not connect to the classroom.");
     }
 
     if (!data.reply) {
@@ -1179,45 +985,35 @@
 
     const typingMessage = showTypingIndicator();
 
-    characterAction("thinking");
-
-    bobSpeaks(
-      "Hmm. Now that is an interesting question. Let me consult the great mathematical universe!",
-      "thinking"
-    );
+    guideAction("thinking");
 
     try {
       const answer = await askBob(question);
 
       typingMessage?.remove();
-
       addMessage("assistant", answer);
 
       updateStats("question");
 
-      bobSpeaks(
-        "There we are! Another mathematical mystery solved. Well, explained, at least!",
-        "proud"
-      );
+      guideAction("proud");
+
+      if (!tutorialActive) {
+        sayAsBob("A question! My favourite kind of interruption. Keep them coming!");
+      }
     } catch (error) {
       typingMessage?.remove();
 
       addMessage(
         "assistant",
-        "Oh dear! It seems I've lost my connection to the knowledge library. Please try again in a moment. (" +
-          error.message +
-          ")"
+        "Oh dear! I've lost my connection to the knowledge library. Please try again in a moment. " +
+        error.message
       );
 
-      bobSpeaks(
-        "Oh bother. The knowledge library appears to be having a little holiday.",
-        "disappointed"
-      );
+      guideAction("surprised");
     } finally {
       waitingForAnswer = false;
 
       if (sendButton) sendButton.disabled = false;
-
       input?.focus();
     }
   }
@@ -1227,9 +1023,7 @@
 
     const question = input?.value.trim();
 
-    if (question) {
-      submitQuestion(question);
-    }
+    if (question) submitQuestion(question);
   });
 
   input?.addEventListener("keydown", event => {
@@ -1241,18 +1035,16 @@
 
   input?.addEventListener("input", () => {
     input.style.height = "auto";
-
-    input.style.height =
-      Math.min(input.scrollHeight, 130) + "px";
+    input.style.height = Math.min(input.scrollHeight, 130) + "px";
   });
 
-  /* =====================================================
+  /* =========================================
      LESSONS
-  ===================================================== */
+  ========================================= */
 
   const topicIntroductions = {
     Algebra:
-      "Ah, algebra! The wonderful world where letters and numbers become friends. A variable represents a number we don't know yet. Let's explore how to find it.",
+      "Ah, algebra! The wonderful world where letters and numbers become friends. A variable represents a number we don't know yet. Let's explore how to find it!",
 
     Geometry:
       "Geometry! Shapes, angles, lines and dimensions. We'll explore how shapes work and how to calculate their properties.",
@@ -1270,133 +1062,116 @@
 
       switchTab("tutor");
 
-      const introduction =
+      addMessage(
+        "assistant",
         topicIntroductions[topic] ||
-        "Excellent choice! Let's explore this topic together.";
-
-      addMessage("assistant", introduction);
+        "A new topic! Excellent. Tell me what you'd like to learn."
+      );
 
       updateStats("lesson");
 
-      bobReact(
-        `Ah! ${topic || "A new subject"}! An excellent choice!`,
-        "proud"
+      guideAction("excited");
+      sayAsBob(
+        `Splendid choice! ${topic || "This topic"} is a fine subject. Let's get learning!`
       );
     });
   });
 
-  /* =====================================================
-     PRACTICE MODE
-  ===================================================== */
+  /* =========================================
+     PRACTICE CHALLENGE
+  ========================================= */
 
   const practiceButton = $("#startPractice");
 
-  practiceButton?.addEventListener("click", () => {
-    switchTab("tutor");
+  function handlePracticeAnswer(event) {
+    if (event.key !== "Enter" || event.shiftKey || !practiceActive) return;
 
-    practiceActive = true;
-    practiceAttempts = 0;
+    const answer = input?.value.trim().toLowerCase();
+    if (!answer) return;
 
-    addMessage(
-      "assistant",
-      "Excellent! Let's try a little challenge. Solve this equation: 2x + 4 = 12. What is x? Type your answer below, and I'll check it!"
-    );
+    event.preventDefault();
 
-    bobSpeaks(
-      "A challenge! Finally, some excitement around here.",
-      "excited"
-    );
+    const normalized = answer.replace(/\s/g, "");
+    const correct = ["4", "x=4", "x=4."].includes(normalized);
 
-    input?.focus();
-  });
-
-  function checkPracticeAnswer(answer) {
-    if (!practiceActive || !answer) return false;
-
-    const normalized = answer
-      .toLowerCase()
-      .replace(/\s/g, "")
-      .replace(/[.]/g, "");
-
-    practiceAttempts++;
-
-    const correct =
-      normalized === "4" ||
-      normalized === "x=4";
+    addMessage("user", answer);
+    input.value = "";
 
     if (correct) {
       practiceActive = false;
+      practiceSolved = true;
 
       addMessage(
         "assistant",
-        "SPLENDID! Correct! First subtract 4 from both sides, giving 2x = 8. Then divide both sides by 2, so x = 4. A fine piece of mathematics!"
+        "Splendid! Correct! First subtract 4 from both sides, giving 2x = 8. Then divide both sides by 2, so x = 4. A fine piece of mathematics!"
       );
 
       updateStats("question");
       updateStats("lesson");
 
-      bobSpeaks(
-        "HA! I knew you could do it! Magnificent work!",
-        "celebrate"
-      );
+      guideAction("proud");
+      sayAsBob("BRAVO! A correct answer! I knew you had it in you!");
     } else {
       addMessage(
         "assistant",
-        practiceAttempts === 1
-          ? "Not quite! Don't worry. First subtract 4 from both sides. That leaves 2x = 8. Now, what should we divide by to find x?"
-          : "Still not quite! Remember, 2x = 8. Divide both sides by 2. That gives x = 4. Try that!",
+        "Not quite! No need to panic. First subtract 4 from both sides. That gives 2x = 8. Now divide both sides by 2. What do you get?"
       );
 
-      bobSpeaks(
-        "Don't panic! Every great mathematician makes mistakes. Let's try that again.",
-        "explain"
-      );
+      guideAction("thinking");
+      sayAsBob("Not quite! But we're getting somewhere. Think it through!");
     }
-
-    return true;
   }
 
-  /* =====================================================
-     PRACTICE ANSWER INTERCEPTION
-  ===================================================== */
+  input?.addEventListener("keydown", handlePracticeAnswer);
 
-  form?.addEventListener("submit", event => {
-    if (!practiceActive || !input) return;
+  practiceButton?.addEventListener("click", () => {
+    switchTab("tutor");
 
-    const answer = input.value.trim();
+    practiceActive = true;
+    practiceSolved = false;
 
-    if (!answer) return;
+    addMessage(
+      "assistant",
+      "Excellent! Your challenge is this: solve 2x + 4 = 12. What is x? Type your answer below. I'll check it!"
+    );
 
-    event.preventDefault();
+    guideAction("excited");
+    sayAsBob("A challenge! Finally, some excitement around here!");
 
-    input.value = "";
+    input?.focus();
+  });
 
-    checkPracticeAnswer(answer);
-  }, true);
+  /* =========================================
+     SMALL CHARACTER REACTIONS
+  ========================================= */
 
-  /* =====================================================
-     KEYBOARD SHORTCUTS
-  ===================================================== */
+  document.addEventListener("click", event => {
+    if (tutorialActive || !guide) return;
 
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && tutorialActive) {
-      finishTutorial();
-    }
+    const clickedButton = event.target.closest("button");
+
+    if (!clickedButton) return;
 
     if (
-      event.key === "Enter" &&
-      tutorialActive &&
-      tutorialPanel &&
-      !typing &&
-      document.activeElement?.tagName !== "TEXTAREA"
-    ) {
-      nextTutorialStep();
+      clickedButton.id === "replayBobTutorial" ||
+      clickedButton.id === "replayIntro"
+    ) return;
+
+    if (Math.random() < 0.12) {
+      guideAction("surprised");
+
+      sayAsBob(
+        "Ah! A decisive click. I do appreciate a student who takes action."
+      );
     }
   });
 
-  /* =====================================================
+  window.addEventListener("resize", positionBubble);
+  window.addEventListener("scroll", positionBubble, true);
+
+  /* =========================================
      START BOB
-  ===================================================== */
+  ========================================= */
 
   renderStats();
   initializeIntro();
