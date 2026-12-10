@@ -1,114 +1,81 @@
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
-const MAX_MESSAGES = 24;
-const MAX_MESSAGE_LENGTH = 12000;
-
-const SYSTEM_PROMPT = [
-  "You are Nexora, the AI assistant inside Nexora Flow.",
-  "Be helpful, accurate, thoughtful, and clear.",
-  "Use readable Markdown when it improves the answer.",
-  "If you are uncertain, say so instead of inventing facts.",
-  "Do not claim to have performed actions outside this chat.",
-  "Keep the response focused on the user's request."
-].join(" ");
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      "x-content-type-options": "nosniff"
-    }
-  });
-}
-
-function corsHeaders(request) {
-  const origin = request.headers.get("Origin");
-  const allowed = origin && new URL(request.url).origin === origin ? origin : null;
-  return {
-    ...(allowed ? { "access-control-allow-origin": allowed } : {}),
-    "access-control-allow-methods": "POST, OPTIONS",
-    "access-control-allow-headers": "Content-Type",
-    "vary": "Origin"
-  };
-}
-
-function cleanMessages(body) {
-  if (Array.isArray(body.messages)) {
-    return body.messages
-      .filter(item => item && ["user", "assistant"].includes(item.role))
-      .slice(-MAX_MESSAGES)
-      .map(item => ({
-        role: item.role,
-        content: String(item.content ?? "").slice(0, MAX_MESSAGE_LENGTH)
-      }))
-      .filter(item => item.content.trim());
-  }
-
-  if (typeof body.message === "string" && body.message.trim()) {
-    return [{ role: "user", content: body.message.trim().slice(0, MAX_MESSAGE_LENGTH) }];
-  }
-
-  return null;
-}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/health") {
-      return new Response(JSON.stringify({ status: "ok", service: "Nexora Flow" }), {
-        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+    // Health check
+    if (url.pathname === "/api/health" && request.method === "GET") {
+      return Response.json({
+        ok: true,
+        service: "Nexora Flow",
+        ai: Boolean(env.AI)
       });
     }
 
-    if (url.pathname === "/api/chat") {
-      if (request.method === "OPTIONS") {
-        return new Response(null, { status: 204, headers: corsHeaders(request) });
-      }
-
-      if (request.method !== "POST") {
-        return json({ error: "Method not allowed." }, 405);
-      }
-
+    // AI chat endpoint
+    if (url.pathname === "/api/chat" && request.method === "POST") {
       if (!env.AI) {
-        return json({ error: "The AI binding is missing. Add a Workers AI binding named AI." }, 503);
-      }
-
-      let body;
-      try {
-        body = await request.json();
-      } catch {
-        return json({ error: "The request body must be valid JSON." }, 400);
-      }
-
-      const messages = cleanMessages(body);
-      if (!messages || messages.length === 0) {
-        return json({ error: "Enter a message before sending." }, 400);
+        return Response.json(
+          { error: "AI service is not configured." },
+          { status: 503 }
+        );
       }
 
       try {
-        const result = await env.AI.run(MODEL, {
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            ...messages
-          ],
-          max_tokens: 1200,
-          temperature: 0.65
-        });
+        const body = await request.json();
+        const message = body?.message;
 
-        const reply = result?.response;
-        if (typeof reply !== "string" || !reply.trim()) {
-          return json({ error: "The AI service returned an empty response. Please try again." }, 502);
+        if (
+          typeof message !== "string" ||
+          !message.trim() ||
+          message.length > 12000
+        ) {
+          return Response.json(
+            { error: "Enter a message under 12,000 characters." },
+            { status: 400 }
+          );
         }
 
-        return json({ reply: reply.trim() });
+        const result = await env.AI.run(
+          "@cf/meta/llama-3.1-8b-instruct",
+          {
+            messages: [
+              {
+                role: "system",
+                content:
+                  "You are Nexora, the AI assistant powering Nexora Flow. Be intelligent, helpful, clear, thoughtful, and conversational. Give useful explanations and structured answers when appropriate. Never claim to have capabilities or information you do not have."
+              },
+              {
+                role: "user",
+                content: message.trim()
+              }
+            ]
+          }
+        );
+
+        const reply = result?.response;
+
+        if (typeof reply !== "string" || !reply.trim()) {
+          throw new Error("The AI returned an empty response.");
+        }
+
+        return Response.json({ reply });
+
       } catch (error) {
-        console.error("Workers AI request failed:", error);
-        return json({
-          error: "Nexora could not reach its AI model. Please try again in a moment."
-        }, 502);
+        console.error("Nexora chat error:", error);
+
+        return Response.json(
+          { error: "Nexora couldn't generate a response. Please try again." },
+          { status: 500 }
+        );
       }
+    }
+
+    if (url.pathname.startsWith("/api/")) {
+      return Response.json(
+        { error: "API endpoint not found." },
+        { status: 404 }
+      );
     }
 
     return env.ASSETS.fetch(request);
