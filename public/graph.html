@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b14">
+  <title>Nexora Graph — Nexora Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/graph.css">
+</head>
+<body>
+  <div class="graph-app">
+
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">N</span>
+        <span>NEXORA <strong>GRAPH</strong></span>
+      </a>
+
+      <div class="topbar-center">
+        <span class="live-indicator"></span>
+        Interactive graphing workspace
+      </div>
+
+      <div class="topbar-actions">
+        <button class="top-button" id="resetGraph">Reset view</button>
+        <button class="top-button" id="saveGraph">Save graph</button>
+        <a class="back-button" href="/">Back to Nexora</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+
+      <aside class="expression-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">MATHEMATICS STUDIO</span>
+            <h1>Graph editor</h1>
+            <p>Bring your equations to life.</p>
+          </div>
+          <div class="panel-icon">ƒ</div>
+        </div>
+
+        <div class="section-heading">
+          <span>YOUR EXPRESSIONS</span>
+          <span class="expression-count" id="expressionCount">0</span>
+        </div>
+
+        <div class="expression-list" id="expressionList"></div>
+
+        <button class="add-expression" id="addExpression">
+          <span>＋</span> Add expression
+        </button>
+
+        <div class="panel-divider"></div>
+
+        <div class="section-heading">
+          <span>QUICK EXAMPLES</span>
+        </div>
+
+        <div class="examples">
+          <button class="example-button" data-equation="x^2">Quadratic · x²</button>
+          <button class="example-button" data-equation="sin(x)">Sine wave · sin(x)</button>
+          <button class="example-button" data-equation="2*x+1">Linear · 2x + 1</button>
+          <button class="example-button" data-equation="sqrt(x)">Square root · √x</button>
+        </div>
+
+        <div class="graph-tip">
+          <span class="tip-icon">✦</span>
+          <div>
+            <strong>Graph tip</strong>
+            <p>Try changing a number in an equation and watch the graph respond.</p>
+          </div>
+        </div>
+      </aside>
+
+      <section class="graph-workspace">
+        <div class="graph-toolbar">
+          <div class="graph-title">
+            <span class="eyebrow">YOUR CANVAS</span>
+            <h2>Untitled graph</h2>
+          </div>
+
+          <div class="graph-controls">
+            <button id="zoomOut" class="control-button" title="Zoom out">−</button>
+            <span id="zoomLevel">100%</span>
+            <button id="zoomIn" class="control-button" title="Zoom in">＋</button>
+            <span class="toolbar-divider"></span>
+            <button id="toggleGrid" class="control-button active">Grid</button>
+            <button id="toggleAxes" class="control-button active">Axes</button>
+          </div>
+        </div>
+
+        <div class="canvas-container" id="canvasContainer">
+          <canvas id="graphCanvas" aria-label="Interactive mathematical graph"></canvas>
+
+          <div class="canvas-coordinates" id="coordinates">
+            x: 0.00 &nbsp; y: 0.00
+          </div>
+
+          <div class="canvas-hint">
+            Scroll to zoom · Drag to move
+          </div>
+        </div>
+
+        <div class="bottom-toolbar">
+          <div class="coordinate-status">
+            <span class="status-dot"></span>
+            Graph engine ready
+          </div>
+
+          <div class="bottom-actions">
+            <button id="centerGraph" class="subtle-button">Center graph</button>
+            <button id="clearExpressions" class="subtle-button">Clear all</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <script src="/graph.js"></script>
+</body>
+</html>
