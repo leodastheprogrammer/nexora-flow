@@ -1,232 +1,412 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#080a12">
-  <meta name="description" content="Nexora Flow — an intelligent workspace for thinking, creating, and exploring.">
-  <title>Nexora Flow — Intelligence, in motion.</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080910">
+  <meta name="description" content="Nexora Flow — Think beyond. Flow beyond.">
+  <title>Nexora Flow — Intelligence, Unbound</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <script defer src="/app.js"></script>
-</head>
-<body>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
-  <div class="noise-layer" aria-hidden="true"></div>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <div class="app-shell" id="appShell">
-    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+
+<body>
+  <!-- Ambient background -->
+  <div class="ambient-background" aria-hidden="true">
+    <div class="ambient-orb orb-one"></div>
+    <div class="ambient-orb orb-two"></div>
+    <div class="ambient-orb orb-three"></div>
+    <div class="ambient-grid"></div>
+    <div class="noise-overlay"></div>
+  </div>
+
+  <!-- Application -->
+  <div class="app-shell" id="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
       <div class="sidebar-top">
-        <a class="brand" href="/" aria-label="Nexora Flow home">
-          <span class="brand-symbol"><span></span><span></span><span></span></span>
-          <span class="brand-copy"><strong>NEXORA</strong><small>FLOW</small></span>
+        <a class="brand" href="#" aria-label="Nexora Flow home">
+          <div class="brand-symbol">
+            <span class="brand-symbol-core"></span>
+          </div>
+          <span class="brand-name">nexora<span>flow</span></span>
         </a>
-        <button class="icon-button mobile-close" id="closeSidebar" aria-label="Close sidebar" title="Close sidebar">
-          <svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg>
+
+        <button class="icon-button sidebar-close" id="sidebarClose"
+          aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24">
+            <path d="m18 6-12 12M6 6l12 12"/>
+          </svg>
         </button>
       </div>
 
-      <button class="new-chat-button" id="newChatButton">
-        <span class="new-chat-plus">+</span>
+      <button class="new-chat-button" id="newChat">
+        <span class="new-chat-icon">＋</span>
         <span>New conversation</span>
         <kbd>⌘ K</kbd>
       </button>
 
-      <nav class="primary-nav">
-        <button class="nav-item active" data-view="chat" id="navChat">
-          <svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.8-3.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg>
-          <span>AI workspace</span>
+      <div class="sidebar-navigation">
+        <button class="nav-item active" data-page="chat">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>
+          </svg>
+          <span>AI Chat</span>
         </button>
-        <button class="nav-item" data-view="library" id="navLibrary">
-          <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21Z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h6"/></svg>
+
+        <button class="nav-item" data-page="explore">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>
+          </svg>
+          <span>Explore</span>
+        </button>
+
+        <button class="nav-item" data-page="library">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
           <span>Library</span>
-          <span class="nav-count" id="libraryCount">0</span>
         </button>
-        <button class="nav-item" data-view="activity" id="navActivity">
-          <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+
+        <button class="nav-item" data-page="activity">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 3v18h18"/>
+            <path d="m19 9-5 5-4-4-5 5"/>
+          </svg>
           <span>Activity</span>
         </button>
-      </nav>
+      </div>
 
-      <div class="sidebar-section">
-        <div class="section-heading">
-          <span>RECENT</span>
-          <button class="subtle-icon" id="historySearchButton" aria-label="Search conversations" title="Search conversations">
-            <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
-          </button>
-        </div>
-        <div class="history-search-wrap hidden" id="historySearchWrap">
-          <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
-          <input id="historySearch" type="search" placeholder="Find a conversation…" autocomplete="off">
-        </div>
-        <div class="history-list" id="historyList">
-          <div class="empty-history" id="emptyHistory">
-            <span class="empty-history-icon">✳</span>
-            <span>Your conversations will appear here.</span>
-          </div>
+      <div class="sidebar-divider"></div>
+
+      <div class="history-heading">
+        <span>RECENT</span>
+        <button class="icon-button tiny-button" id="clearHistory"
+          title="Clear conversations">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="conversation-list" id="conversationList">
+        <div class="empty-history" id="emptyHistory">
+          Your conversations will appear here.
         </div>
       </div>
 
-      <div class="sidebar-bottom">
-        <div class="plan-card">
-          <div class="plan-orbit"><span></span></div>
-          <div class="plan-copy">
-            <strong>Nexora Intelligence</strong>
-            <span>Powered by Workers AI</span>
-          </div>
-          <span class="online-dot" title="Connected"></span>
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-profile">
+        <div class="profile-avatar">N</div>
+        <div class="profile-details">
+          <strong>Nexora User</strong>
+          <span>Personal workspace</span>
         </div>
-        <button class="profile-button" id="settingsButton">
-          <span class="profile-avatar">N</span>
-          <span class="profile-copy"><strong>Your workspace</strong><small>Personal environment</small></span>
-          <svg class="profile-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        <button class="icon-button" id="settingsButton"
+          aria-label="Settings">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 1.8z"/>
+          </svg>
         </button>
       </div>
     </aside>
 
-    <div class="sidebar-scrim" id="sidebarScrim"></div>
+    <!-- Main workspace -->
+    <main class="main-content">
 
-    <main class="main-panel">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="icon-button menu-button" id="menuButton" aria-label="Open sidebar" title="Open sidebar">
-            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <button class="icon-button menu-button" id="sidebarToggle"
+            aria-label="Open sidebar">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
           </button>
-          <div class="breadcrumb"><span>Nexora Flow</span><i>/</i><strong id="topbarContext">Workspace</strong></div>
-        </div>
-        <div class="topbar-actions">
-          <div class="connection-status"><span></span><b>AI online</b></div>
-          <button class="icon-button" id="themeButton" aria-label="Switch theme" title="Switch theme">
-            <svg class="theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-            <svg class="theme-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"/></svg>
-          </button>
-          <button class="topbar-avatar" id="topbarSettings" aria-label="Open settings">N</button>
-        </div>
-      </header>
 
-      <section class="workspace-view active" id="chatView">
-        <div class="welcome-screen" id="welcomeScreen">
-          <div class="welcome-content">
-            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR INTELLIGENCE SPACE <span class="eyebrow-line"></span></div>
-            <div class="hero-orb-wrap">
-              <div class="hero-orb">
-                <div class="orb-core"></div>
-                <div class="orb-ring ring-a"></div>
-                <div class="orb-ring ring-b"></div>
-                <div class="orb-ring ring-c"></div>
-                <div class="orb-spark spark-a"></div>
-                <div class="orb-spark spark-b"></div>
-                <div class="orb-spark spark-c"></div>
-              </div>
-            </div>
-            <h1>Think beyond.<br><span>Flow beyond.</span></h1>
-            <p class="hero-description">A clearer space to explore ideas, solve problems, and turn<br class="desktop-break"> ambitious thoughts into something real.</p>
-            <div class="suggestion-grid">
-              <button class="suggestion-card" data-prompt="Help me turn a rough idea into a clear, practical plan.">
-                <span class="suggestion-icon violet"><svg viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></svg></span>
-                <span><strong>Shape an idea</strong><small>Turn a thought into a plan</small></span>
-                <span class="suggestion-arrow">↗</span>
-              </button>
-              <button class="suggestion-card" data-prompt="Explain a difficult topic clearly, step by step, with an example.">
-                <span class="suggestion-icon blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.3-1.8 2.7M12 17h.01"/></svg></span>
-                <span><strong>Understand anything</strong><small>Make complex ideas click</small></span>
-                <span class="suggestion-arrow">↗</span>
-              </button>
-              <button class="suggestion-card" data-prompt="Help me write something polished, natural, and engaging.">
-                <span class="suggestion-icon pink"><svg viewBox="0 0 24 24"><path d="m4 20 4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"/><path d="m14.8 6.2 3 3M4 20h16"/></svg></span>
-                <span><strong>Create something</strong><small>Write with more clarity</small></span>
-                <span class="suggestion-arrow">↗</span>
-              </button>
-              <button class="suggestion-card" data-prompt="Give me a fresh perspective on a problem I am trying to solve.">
-                <span class="suggestion-icon amber"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span>
-                <span><strong>Find a new angle</strong><small>See a challenge differently</small></span>
-                <span class="suggestion-arrow">↗</span>
-              </button>
-            </div>
+          <div class="breadcrumb">
+            <span>Nexora Flow</span>
+            <span class="breadcrumb-separator">/</span>
+            <strong id="currentPageName">AI Chat</strong>
           </div>
         </div>
 
-        <div class="chat-scroll-area" id="chatScrollArea">
-          <div class="chat-thread" id="chatThread" aria-live="polite"></div>
+        <div class="topbar-right">
+          <div class="system-status">
+            <span class="status-indicator"></span>
+            <span id="systemStatus">System ready</span>
+          </div>
+
+          <button class="icon-button theme-button" id="themeToggle"
+            aria-label="Toggle theme">
+            <svg viewBox="0 0 24 24" id="themeIcon">
+              <path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/>
+              <circle cx="12" cy="12" r="4"/>
+            </svg>
+          </button>
+
+          <button class="upgrade-button" id="upgradeButton">
+            <span>✦</span> Nexora Pro
+          </button>
+        </div>
+      </header>
+
+      <!-- Chat page -->
+      <section class="page chat-page active-page" id="chatPage">
+
+        <div class="welcome-screen" id="welcomeScreen">
+
+          <div class="hero-visual">
+            <div class="hero-orbit orbit-a"></div>
+            <div class="hero-orbit orbit-b"></div>
+            <div class="hero-orbit orbit-c"></div>
+
+            <div class="hero-core">
+              <div class="hero-core-inner">
+                <div class="hero-core-light"></div>
+                <span class="hero-core-letter">N</span>
+              </div>
+            </div>
+
+            <div class="hero-particle particle-a"></div>
+            <div class="hero-particle particle-b"></div>
+            <div class="hero-particle particle-c"></div>
+            <div class="hero-particle particle-d"></div>
+          </div>
+
+          <div class="hero-copy">
+            <div class="hero-eyebrow">
+              <span class="eyebrow-line"></span>
+              YOUR INTELLIGENCE SPACE
+              <span class="eyebrow-line"></span>
+            </div>
+
+            <h1>Think beyond.<br>
+              <span class="gradient-text">Flow beyond.</span>
+            </h1>
+
+            <p>
+              An entirely new space to think, create, discover,
+              and turn ambitious ideas into reality.
+            </p>
+          </div>
+
+          <div class="suggestion-grid">
+            <button class="suggestion-card" data-prompt="Help me brainstorm an ambitious new project.">
+              <span class="suggestion-icon icon-purple">✧</span>
+              <span class="suggestion-title">Create something</span>
+              <span class="suggestion-description">Turn an idea into something extraordinary.</span>
+              <span class="suggestion-arrow">↗</span>
+            </button>
+
+            <button class="suggestion-card" data-prompt="Explain a complicated topic in a simple and interesting way.">
+              <span class="suggestion-icon icon-blue">⌘</span>
+              <span class="suggestion-title">Explore knowledge</span>
+              <span class="suggestion-description">Understand complex ideas with clarity.</span>
+              <span class="suggestion-arrow">↗</span>
+            </button>
+
+            <button class="suggestion-card" data-prompt="Help me write a compelling story with memorable characters.">
+              <span class="suggestion-icon icon-pink">✎</span>
+              <span class="suggestion-title">Write and imagine</span>
+              <span class="suggestion-description">Bring stories and concepts to life.</span>
+              <span class="suggestion-arrow">↗</span>
+            </button>
+
+            <button class="suggestion-card" data-prompt="Help me build a useful application from scratch.">
+              <span class="suggestion-icon icon-cyan">⌘</span>
+              <span class="suggestion-title">Build something</span>
+              <span class="suggestion-description">Develop ideas into working products.</span>
+              <span class="suggestion-arrow">↗</span>
+            </button>
+          </div>
         </div>
 
-        <div class="composer-dock" id="composerDock">
-          <form class="composer" id="chatForm">
-            <div class="composer-topline">
-              <span class="composer-context"><span class="context-pulse"></span> Nexora assistant</span>
-              <span class="composer-hint">Enter to send <kbd>↵</kbd></span>
-            </div>
-            <textarea id="promptBox" rows="1" maxlength="12000" placeholder="Ask Nexora anything…" aria-label="Message Nexora"></textarea>
+        <!-- Conversation -->
+        <div class="chat-area" id="chatArea">
+          <div class="messages-container" id="messagesContainer">
+          </div>
+        </div>
+
+        <!-- Composer -->
+        <div class="composer-region">
+          <div class="composer" id="composer">
+
+            <textarea
+              id="promptInput"
+              placeholder="Ask Nexora anything..."
+              rows="1"
+              maxlength="12000"
+              aria-label="Message Nexora"
+            ></textarea>
+
             <div class="composer-toolbar">
               <div class="composer-tools">
-                <button type="button" class="tool-button" id="attachButton" title="Attachments are not enabled yet" disabled>
-                  <svg viewBox="0 0 24 24"><path d="m8 12.5 7.1-7.1a3.2 3.2 0 0 1 4.5 4.5l-9.2 9.2a5 5 0 0 1-7.1-7.1l9.2-9.2"/></svg>
+                <button class="composer-tool" id="attachButton"
+                  title="Attachments are not available yet">
+                  <span>＋</span>
                   <span>Attach</span>
                 </button>
-                <button type="button" class="tool-button" id="promptToolsButton" title="Prompt tools">
-                  <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg>
-                  <span>Tools</span>
-                </button>
+
+                <div class="composer-model" id="modelSelector">
+                  <span class="model-indicator"></span>
+                  <span>Cloudflare AI</span>
+                </div>
               </div>
-              <div class="composer-right">
-                <span class="character-count" id="characterCount">0 / 12,000</span>
-                <button class="send-button" id="sendButton" type="submit" aria-label="Send message">
-                  <svg viewBox="0 0 24 24"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+
+              <div class="composer-actions">
+                <span class="character-counter" id="characterCounter">0 / 12000</span>
+                <button class="send-button" id="sendButton"
+                  aria-label="Send message">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 19V5m-7 7 7-7 7 7"/>
+                  </svg>
                 </button>
               </div>
             </div>
-          </form>
-          <p class="composer-disclaimer">Nexora can make mistakes. Check important information.</p>
+          </div>
+
+          <p class="composer-disclaimer">
+            Nexora can make mistakes. Verify important information.
+          </p>
         </div>
       </section>
 
-      <section class="workspace-view secondary-view" id="libraryView">
+      <!-- Explore page -->
+      <section class="page secondary-page" id="explorePage">
         <div class="page-heading">
-          <div><div class="eyebrow left">YOUR PERSONAL SPACE</div><h2>Library</h2><p>Your saved conversations, all in one place.</p></div>
-          <div class="page-heading-icon">▤</div>
+          <span class="section-eyebrow">DISCOVER</span>
+          <h2>Explore possibilities.</h2>
+          <p>Find new ways to think, learn and create with Nexora.</p>
         </div>
-        <div class="library-toolbar"><div class="library-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="librarySearch" placeholder="Search your library…" type="search"></div><span id="libraryResultCount">0 conversations</span></div>
-        <div class="library-grid" id="libraryGrid"></div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-card-icon purple">✧</div>
+            <h3>Creative thinking</h3>
+            <p>Brainstorm concepts, explore ideas and develop original work.</p>
+            <button data-prompt="Help me brainstorm something original and exciting.">Explore <span>↗</span></button>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-card-icon blue">⌘</div>
+            <h3>Learning</h3>
+            <p>Explore subjects, understand concepts and ask deeper questions.</p>
+            <button data-prompt="Teach me something fascinating today.">Explore <span>↗</span></button>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-card-icon pink">✎</div>
+            <h3>Writing</h3>
+            <p>Develop stories, improve writing and discover new perspectives.</p>
+            <button data-prompt="Help me develop a compelling piece of writing.">Explore <span>↗</span></button>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-card-icon cyan">⌘</div>
+            <h3>Programming</h3>
+            <p>Build software, understand code and solve technical problems.</p>
+            <button data-prompt="Help me plan and build a software project.">Explore <span>↗</span></button>
+          </article>
+        </div>
       </section>
 
-      <section class="workspace-view secondary-view" id="activityView">
+      <!-- Library page -->
+      <section class="page secondary-page" id="libraryPage">
         <div class="page-heading">
-          <div><div class="eyebrow left">YOUR WORKSPACE</div><h2>Activity</h2><p>A timeline of what you have been working on.</p></div>
-          <div class="page-heading-icon">⌁</div>
+          <span class="section-eyebrow">YOUR SPACE</span>
+          <h2>Your library.</h2>
+          <p>Your saved conversations and important work.</p>
         </div>
-        <div class="activity-panel" id="activityPanel"></div>
+        <div class="library-content" id="libraryContent">
+          <div class="empty-state">
+            <div class="empty-state-icon">◇</div>
+            <h3>Your library is waiting.</h3>
+            <p>Saved items will appear here as library features are developed.</p>
+          </div>
+        </div>
       </section>
 
-      <footer class="app-footer"><span>© 2026 Nexora Flow</span><span>Built for ideas in motion <i>✳</i></span></footer>
+      <!-- Activity page -->
+      <section class="page secondary-page" id="activityPage">
+        <div class="page-heading">
+          <span class="section-eyebrow">OVERVIEW</span>
+          <h2>Your activity.</h2>
+          <p>A look at your Nexora workspace.</p>
+        </div>
+        <div class="activity-grid">
+          <div class="activity-card">
+            <span>Conversations</span>
+            <strong id="activityConversations">0</strong>
+            <small>Total conversations in this browser</small>
+          </div>
+          <div class="activity-card">
+            <span>Messages</span>
+            <strong id="activityMessages">0</strong>
+            <small>Messages sent in this browser</small>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
-  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
-
-  <div class="modal-backdrop hidden" id="modalBackdrop">
-    <section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <div class="modal-header"><div><span class="eyebrow left">PERSONALISE YOUR SPACE</span><h2 id="settingsTitle">Settings</h2></div><button class="icon-button" id="closeSettings" aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
-      <div class="settings-body">
-        <div class="settings-row"><div><strong>Appearance</strong><small>Choose the look of your workspace.</small></div><div class="segmented-control"><button data-theme-choice="dark" class="selected">Dark</button><button data-theme-choice="light">Light</button></div></div>
-        <div class="settings-row"><div><strong>Conversation storage</strong><small>Chats are stored in this browser only.</small></div><span class="settings-value">Local device</span></div>
-        <div class="settings-row"><div><strong>AI service</strong><small>Cloudflare Workers AI endpoint.</small></div><span class="service-pill"><i></i> Connected</span></div>
-        <div class="settings-row"><div><strong>Keyboard shortcuts</strong><small>Quick access around Nexora.</small></div><span class="settings-value">⌘ / Ctrl + K</span></div>
-        <div class="settings-danger"><div><strong>Clear local conversations</strong><small>This removes saved chats from this browser.</small></div><button class="danger-button" id="clearChatsButton">Clear history</button></div>
+  <!-- Settings modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="settings-modal">
+      <div class="modal-header">
+        <div>
+          <span class="section-eyebrow">PREFERENCES</span>
+          <h2>Settings</h2>
+        </div>
+        <button class="icon-button" id="closeSettings"
+          aria-label="Close settings">×</button>
       </div>
-      <div class="modal-footer"><span>Nexora Flow <b>·</b> Workspace settings</span><button class="primary-button" id="doneSettings">Done</button></div>
-    </section>
+
+      <div class="settings-section">
+        <h3>Appearance</h3>
+        <p>Choose how Nexora Flow looks.</p>
+        <div class="settings-options">
+          <button class="setting-option active" data-theme-choice="dark">
+            <span class="theme-preview dark-preview"></span>
+            Dark
+          </button>
+          <button class="setting-option" data-theme-choice="light">
+            <span class="theme-preview light-preview"></span>
+            Light
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>About Nexora Flow</h3>
+        <p>Independent intelligence. Boundless possibilities.</p>
+        <div class="settings-meta">
+          <span>Application</span><strong>Nexora Flow</strong>
+          <span>Version</span><strong>2.0.0</strong>
+          <span>AI provider</span><strong>Cloudflare Workers AI</strong>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="popover-menu hidden" id="messageMenu"></div>
-  <div class="modal-backdrop hidden" id="confirmBackdrop">
-    <section class="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
-      <h3 id="confirmTitle">Clear conversation history?</h3>
-      <p>This will permanently remove the conversations saved in this browser.</p>
-      <div><button class="secondary-button" id="cancelClear">Cancel</button><button class="danger-button" id="confirmClear">Clear conversations</button></div>
-    </section>
-  </div>
+  <!-- Notification container -->
+  <div class="toast-container" id="toastContainer"
+    aria-live="polite"></div>
+
+  <!-- Mobile sidebar backdrop -->
+  <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
 </body>
 </html>
