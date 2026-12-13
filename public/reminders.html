@@ -5,112 +5,153 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080b14">
-  <title>Nexora Reminders</title>
+  <title>Nexora Reminders — Nexora Flow</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/reminders.css">
   <script src="/reminders.js" defer></script>
 </head>
+
 <body>
   <div class="app-shell">
 
     <aside class="sidebar">
+
       <a class="brand" href="/">
         <span class="brand-icon">N</span>
         <span>NEXORA <b>FLOW</b></span>
       </a>
 
-      <div class="sidebar-label">WORKSPACE</div>
+      <div class="sidebar-label">NEXORA WORKSPACES</div>
 
-      <nav class="navigation">
+      <nav class="navigation workspace-navigation">
+
         <a href="/" class="nav-item">
           <span>✦</span> AI Chat
         </a>
-        <a href="/notes.html" class="nav-item">
-          <span>▤</span> Notes
+
+        <a href="/bob.html" class="nav-item">
+          <span>🎓</span> Bob The Brain
         </a>
-        <a href="/reminders.html" class="nav-item active">
-          <span>◷</span> Reminders
-        </a>
+
         <a href="/graph.html" class="nav-item">
           <span>⌁</span> Nexora Graph
         </a>
+
+        <a href="/notes.html" class="nav-item">
+          <span>▤</span> Nexora Notes
+        </a>
+
+        <a href="/reminders.html" class="nav-item active" aria-current="page">
+          <span>◷</span> Nexora Reminders
+        </a>
+
       </nav>
 
       <div class="sidebar-label">FILTERS</div>
 
       <nav class="navigation filters">
+
         <button class="nav-item active" data-filter="all">
           <span>◫</span> All reminders
           <span class="nav-count" id="allCount">0</span>
         </button>
+
         <button class="nav-item" data-filter="today">
           <span>☀</span> Today
         </button>
+
         <button class="nav-item" data-filter="upcoming">
           <span>◷</span> Upcoming
         </button>
+
         <button class="nav-item" data-filter="completed">
           <span>✓</span> Completed
         </button>
+
       </nav>
 
       <div class="sidebar-bottom">
+
         <div class="sidebar-status">
           <span class="status-dot"></span>
           Your reminders are stored locally
         </div>
+
       </div>
+
     </aside>
 
     <main class="main-content">
 
       <header class="topbar">
+
         <div>
           <div class="breadcrumb">NEXORA FLOW / PRODUCTIVITY</div>
           <div class="topbar-title">Reminders</div>
         </div>
 
         <div class="topbar-actions">
-          <button class="icon-button" id="themeButton" title="Toggle theme">◐</button>
+
+          <button class="icon-button" id="themeButton" title="Toggle theme">
+            ◐
+          </button>
+
           <button class="primary-button" id="newReminderButton">
             <span>＋</span> New reminder
           </button>
+
         </div>
+
       </header>
 
       <section class="welcome-section">
+
         <div>
           <div class="eyebrow">STAY ONE STEP AHEAD</div>
           <h1>Make time for<br><span>what matters.</span></h1>
           <p>Organize your tasks, track deadlines and keep everything moving.</p>
         </div>
+
         <div class="welcome-symbol">◷</div>
+
       </section>
 
       <section class="stats-grid">
+
         <div class="stat-card">
           <span class="stat-label">TOTAL REMINDERS</span>
           <strong id="totalStat">0</strong>
           <span class="stat-description">All your tasks</span>
         </div>
+
         <div class="stat-card">
           <span class="stat-label">DUE TODAY</span>
           <strong id="todayStat">0</strong>
           <span class="stat-description">Tasks for today</span>
         </div>
+
         <div class="stat-card">
           <span class="stat-label">COMPLETED</span>
           <strong id="completedStat">0</strong>
           <span class="stat-description">Tasks finished</span>
         </div>
+
         <div class="stat-card">
           <span class="stat-label">UPCOMING</span>
           <strong id="upcomingStat">0</strong>
           <span class="stat-description">Future deadlines</span>
         </div>
+
       </section>
 
       <section class="reminders-section">
+
         <div class="section-heading">
+
           <div>
             <div class="eyebrow">YOUR SCHEDULE</div>
             <h2 id="listTitle">All reminders</h2>
@@ -122,59 +163,93 @@
             <option value="priority">Sort by priority</option>
             <option value="created">Recently created</option>
           </select>
+
         </div>
 
         <div class="reminder-list" id="reminderList"></div>
 
         <div class="empty-state" id="emptyState">
+
           <div class="empty-icon">◷</div>
+
           <h3>Nothing on your schedule.</h3>
+
           <p>Create a reminder and let Nexora help you stay organized.</p>
+
           <button class="primary-button" id="emptyCreateButton">
             ＋ Create reminder
           </button>
+
         </div>
+
       </section>
 
       <footer class="page-footer">
         <span>NEXORA FLOW</span>
         <span>REMINDERS 1.0</span>
       </footer>
+
     </main>
+
   </div>
 
-  <!-- Reminder editor -->
+  <!-- REMINDER EDITOR -->
   <div class="modal-overlay" id="editorOverlay" hidden>
+
     <div class="editor-modal">
+
       <div class="modal-header">
+
         <div>
           <div class="eyebrow">PRODUCTIVITY</div>
           <h2 id="editorHeading">New reminder</h2>
         </div>
+
         <button class="icon-button" id="closeEditor">✕</button>
+
       </div>
 
       <form id="reminderForm">
-        <label for="reminderTitle">Reminder title</label>
-        <input id="reminderTitle" type="text"
-          placeholder="What do you need to remember?" maxlength="120" required>
 
-        <label for="reminderDescription">Description <span>OPTIONAL</span></label>
-        <textarea id="reminderDescription"
-          placeholder="Add some details..." rows="3" maxlength="1000"></textarea>
+        <label for="reminderTitle">Reminder title</label>
+
+        <input
+          id="reminderTitle"
+          type="text"
+          placeholder="What do you need to remember?"
+          maxlength="120"
+          required
+        >
+
+        <label for="reminderDescription">
+          Description <span>OPTIONAL</span>
+        </label>
+
+        <textarea
+          id="reminderDescription"
+          placeholder="Add some details..."
+          rows="3"
+          maxlength="1000"
+        ></textarea>
 
         <div class="form-row">
+
           <div>
             <label for="reminderDate">Due date</label>
             <input id="reminderDate" type="date" required>
           </div>
+
           <div>
-            <label for="reminderTime">Time <span>OPTIONAL</span></label>
+            <label for="reminderTime">
+              Time <span>OPTIONAL</span>
+            </label>
             <input id="reminderTime" type="time">
           </div>
+
         </div>
 
         <label for="reminderPriority">Priority</label>
+
         <select id="reminderPriority">
           <option value="normal">Normal</option>
           <option value="low">Low</option>
@@ -182,17 +257,23 @@
         </select>
 
         <div class="modal-actions">
+
           <button type="button" class="secondary-button" id="cancelEditor">
             Cancel
           </button>
+
           <button type="submit" class="primary-button" id="saveReminderButton">
             Save reminder
           </button>
+
         </div>
+
       </form>
+
     </div>
   </div>
 
   <div class="toast-container" id="toastContainer"></div>
+
 </body>
 </html>
