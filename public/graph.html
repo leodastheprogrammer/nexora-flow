@@ -6,15 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080b14">
   <title>Nexora Graph — Nexora Flow</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/graph.css">
 </head>
+
 <body>
   <div class="graph-app">
 
+    <!-- TOP NAVIGATION -->
     <header class="topbar">
+
       <a class="brand" href="/">
         <span class="brand-mark">N</span>
         <span>NEXORA <strong>GRAPH</strong></span>
@@ -30,17 +35,47 @@
         <button class="top-button" id="saveGraph">Save graph</button>
         <a class="back-button" href="/">Back to Nexora</a>
       </div>
+
     </header>
 
+    <!-- NEXORA WORKSPACE NAVIGATION -->
+    <nav class="nexora-workspace-nav" aria-label="Nexora workspaces">
+
+      <a href="/" class="workspace-nav-link">
+        <span>✦</span> AI Chat
+      </a>
+
+      <a href="/bob.html" class="workspace-nav-link">
+        <span>🎓</span> Bob The Brain
+      </a>
+
+      <a href="/graph.html" class="workspace-nav-link active" aria-current="page">
+        <span>⌁</span> Nexora Graph
+      </a>
+
+      <a href="/notes.html" class="workspace-nav-link">
+        <span>▤</span> Nexora Notes
+      </a>
+
+      <a href="/reminders.html" class="workspace-nav-link">
+        <span>◷</span> Nexora Reminders
+      </a>
+
+    </nav>
+
+    <!-- GRAPH WORKSPACE -->
     <main class="workspace">
 
+      <!-- EXPRESSION PANEL -->
       <aside class="expression-panel">
+
         <div class="panel-heading">
           <div>
             <span class="eyebrow">MATHEMATICS STUDIO</span>
             <h1>Graph editor</h1>
             <p>Bring your equations to life.</p>
           </div>
+
           <div class="panel-icon">ƒ</div>
         </div>
 
@@ -75,27 +110,43 @@
             <p>Try changing a number in an equation and watch the graph respond.</p>
           </div>
         </div>
+
       </aside>
 
+      <!-- GRAPH CANVAS -->
       <section class="graph-workspace">
+
         <div class="graph-toolbar">
+
           <div class="graph-title">
             <span class="eyebrow">YOUR CANVAS</span>
             <h2>Untitled graph</h2>
           </div>
 
           <div class="graph-controls">
+
             <button id="zoomOut" class="control-button" title="Zoom out">−</button>
+
             <span id="zoomLevel">100%</span>
+
             <button id="zoomIn" class="control-button" title="Zoom in">＋</button>
+
             <span class="toolbar-divider"></span>
+
             <button id="toggleGrid" class="control-button active">Grid</button>
+
             <button id="toggleAxes" class="control-button active">Axes</button>
+
           </div>
+
         </div>
 
         <div class="canvas-container" id="canvasContainer">
-          <canvas id="graphCanvas" aria-label="Interactive mathematical graph"></canvas>
+
+          <canvas
+            id="graphCanvas"
+            aria-label="Interactive mathematical graph"
+          ></canvas>
 
           <div class="canvas-coordinates" id="coordinates">
             x: 0.00 &nbsp; y: 0.00
@@ -104,9 +155,11 @@
           <div class="canvas-hint">
             Scroll to zoom · Drag to move
           </div>
+
         </div>
 
         <div class="bottom-toolbar">
+
           <div class="coordinate-status">
             <span class="status-dot"></span>
             Graph engine ready
@@ -116,15 +169,19 @@
             <button id="centerGraph" class="subtle-button">Center graph</button>
             <button id="clearExpressions" class="subtle-button">Clear all</button>
           </div>
+
         </div>
+
       </section>
 
     </main>
 
     <div class="toast" id="toast" role="status"></div>
+
   </div>
 
   <script src="/graph-engine.js"></script>
-<script src="/graph.js"></script>
+  <script src="/graph.js"></script>
+
 </body>
 </html>
