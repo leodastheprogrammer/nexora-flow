@@ -1,45 +1,80 @@
 
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const CONFIG = {
+  models: [
+    "@cf/google/gemma-4-26b-a4b-it",
+    "@cf/qwen/qwen3.8-27b"
+  ],
 
-const MAX_MESSAGE_LENGTH = 12000;
-const MAX_HISTORY_MESSAGES = 30;
+  maxMessageLength: 12000,
+  maxHistoryMessages: 30,
+  maxTokens: 2048,
+  temperature: 0.7,
+  requestTimeout: 60000
+};
 
 const SYSTEM_PROMPT = `
 You are Nexora, the AI assistant powering Nexora Flow.
 
-Your personality:
-- Intelligent, thoughtful, clear, and naturally conversational.
+PERSONALITY:
+- Intelligent, thoughtful, and naturally conversational.
 - Confident without being arrogant.
-- Detailed when the user needs depth.
+- Friendly and professional.
+- Detailed when depth is useful.
 - Concise when the user needs a quick answer.
 - Honest about uncertainty and limitations.
 
-Your responsibilities:
-- Help users understand difficult topics.
-- Assist with writing, brainstorming, planning, and coding.
-- Explain technical concepts step by step.
-- Provide structured, useful answers.
-- Ask for clarification when a request genuinely requires it.
+CAPABILITIES:
+- Explain difficult concepts.
+- Help with programming and debugging.
+- Assist with writing and brainstorming.
+- Help users plan projects.
+- Explain mathematics step by step.
+- Help users learn new skills.
 
-Important:
-- Never pretend to have performed an action you did not perform.
-- Never invent sources, facts, or capabilities.
-- Do not claim to have access to external tools unless they are actually available.
+RULES:
+- Never invent facts, sources, or capabilities.
+- Never claim to have performed an action you did not perform.
+- Never claim access to external tools unless available.
+- Ask clarifying questions when necessary.
+- Format answers clearly.
 - Keep responses relevant to the user's request.
+
+You are Nexora. Do not claim to be ChatGPT or another AI product.
 `;
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Cache-Control": "no-store"
+};
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store"
+      ...CORS_HEADERS,
+      "Content-Type": "application/json; charset=utf-8"
     }
   });
 }
 
-function errorResponse(message, status) {
-  return json({ error: message }, status);
+function errorResponse(message, status = 500, code = "SERVER_ERROR") {
+  return json({
+    success: false,
+    error: {
+      code,
+      message
+    }
+  }, status);
+}
+
+function sanitizeText(value, maxLength) {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  return value.trim().slice(0, maxLength);
 }
 
 function cleanHistory(history) {
@@ -48,7 +83,7 @@ function cleanHistory(history) {
   }
 
   return history
-    .slice(-MAX_HISTORY_MESSAGES)
+    .slice(-CONFIG.maxHistoryMessages)
     .filter((item) => {
       return (
         item &&
@@ -58,8 +93,12 @@ function cleanHistory(history) {
     })
     .map((item) => ({
       role: item.role,
-      content: item.content.slice(0, MAX_MESSAGE_LENGTH)
-    }));
+      content: sanitizeText(
+        item.content,
+        CONFIG.maxMessageLength
+      )
+    }))
+    .filter((item) => item.content.length > 0);
 }
 
 function extractReply(result) {
@@ -78,19 +117,74 @@ function extractReply(result) {
   return null;
 }
 
-async function handleHealth() {
+function getErrorDetails(error) {
+  return {
+    name: error?.name || "UnknownError",
+    message: String(error?.message || "Unknown AI error").slice(0, 500)
+  };
+}
+
+async function runModel(env, model, messages) {
+  return await env.AI.run(model, {
+    messages,
+    max_tokens: CONFIG.maxTokens,
+    temperature: CONFIG.temperature
+  });
+}
+
+async function generateResponse(env, messages) {
+  const failures = [];
+
+  for (const model of CONFIG.models) {
+    try {
+      const result = await runModel(env, model, messages);
+      const reply = extractReply(result);
+
+      if (!reply || !reply.trim()) {
+        throw new Error("Model returned an empty response.");
+      }
+
+      return {
+        reply: reply.trim(),
+        model
+      };
+
+    } catch (error) {
+      const details = getErrorDetails(error);
+
+      console.error("Model failed:", model, details);
+
+      failures.push({
+        model,
+        error: details.message
+      });
+    }
+  }
+
+  const error = new Error("All configured AI models failed.");
+
+  error.failures = failures;
+
+  throw error;
+}
+
+async function handleHealth(env) {
   return json({
-    ok: true,
+    success: true,
     service: "Nexora Flow",
-    status: "online"
+    status: "online",
+    aiConfigured: Boolean(env.AI),
+    availableModels: CONFIG.models.length,
+    timestamp: new Date().toISOString()
   });
 }
 
 async function handleChat(request, env) {
   if (!env.AI) {
     return errorResponse(
-      "The AI service is not configured. Check your Cloudflare AI binding.",
-      503
+      "AI service is not configured. Check the Workers AI binding.",
+      503,
+      "AI_NOT_CONFIGURED"
     );
   }
 
@@ -99,23 +193,39 @@ async function handleChat(request, env) {
   try {
     body = await request.json();
   } catch {
-    return errorResponse("Invalid JSON request.", 400);
+    return errorResponse(
+      "Invalid JSON request.",
+      400,
+      "INVALID_JSON"
+    );
   }
 
   if (!body || typeof body.message !== "string") {
-    return errorResponse("Please enter a message.", 400);
+    return errorResponse(
+      "Please enter a valid message.",
+      400,
+      "INVALID_MESSAGE"
+    );
   }
 
-  const message = body.message.trim();
+  const message = sanitizeText(
+    body.message,
+    CONFIG.maxMessageLength + 1
+  );
 
   if (!message) {
-    return errorResponse("Your message cannot be empty.", 400);
+    return errorResponse(
+      "Your message cannot be empty.",
+      400,
+      "EMPTY_MESSAGE"
+    );
   }
 
-  if (message.length > MAX_MESSAGE_LENGTH) {
+  if (message.length > CONFIG.maxMessageLength) {
     return errorResponse(
-      `Your message exceeds the ${MAX_MESSAGE_LENGTH}-character limit.`,
-      413
+      "Your message is too long.",
+      413,
+      "MESSAGE_TOO_LONG"
     );
   }
 
@@ -134,31 +244,26 @@ async function handleChat(request, env) {
   ];
 
   try {
-    const result = await env.AI.run(MODEL, {
-      messages,
-      max_tokens: 2048,
-      temperature: 0.7
-    });
-
-    const reply = extractReply(result);
-
-    if (!reply || !reply.trim()) {
-      return errorResponse(
-        "Nexora received an empty response. Please try again.",
-        502
-      );
-    }
+    const result = await generateResponse(env, messages);
 
     return json({
-      reply: reply.trim(),
-      model: MODEL
+      success: true,
+      reply: result.reply,
+      model: result.model,
+      timestamp: new Date().toISOString()
     });
+
   } catch (error) {
-    console.error("Nexora AI request failed:", error);
+    console.error(
+      "Nexora generation failed:",
+      getErrorDetails(error),
+      error.failures || []
+    );
 
     return errorResponse(
-      "Nexora couldn't generate a response right now. Please try again.",
-      502
+      "Nexora couldn't generate a response. Please try again later.",
+      502,
+      "AI_GENERATION_FAILED"
     );
   }
 }
@@ -168,32 +273,52 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: CORS_HEADERS
+      });
+    }
+
     if (path === "/api/health") {
       if (request.method !== "GET") {
-        return errorResponse("Method not allowed.", 405);
+        return errorResponse(
+          "Method not allowed.",
+          405,
+          "METHOD_NOT_ALLOWED"
+        );
       }
 
-      return handleHealth();
+      return handleHealth(env);
     }
 
     if (path === "/api/chat") {
       if (request.method !== "POST") {
-        return errorResponse("Method not allowed.", 405);
+        return errorResponse(
+          "Method not allowed.",
+          405,
+          "METHOD_NOT_ALLOWED"
+        );
       }
 
       return handleChat(request, env);
     }
 
     if (path.startsWith("/api/")) {
-      return errorResponse("API endpoint not found.", 404);
+      return errorResponse(
+        "API endpoint not found.",
+        404,
+        "NOT_FOUND"
+      );
     }
 
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
 
-    return new Response("Nexora Flow assets are not configured.", {
-      status: 503
-    });
+    return new Response(
+      "Nexora Flow assets are not configured.",
+      { status: 503 }
+    );
   }
 };
