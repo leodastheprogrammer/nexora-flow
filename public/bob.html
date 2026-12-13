@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090b14">
   <meta name="description" content="Meet Professor Bob, your personal mathematics tutor at Nexora Learning Lab.">
-  <title>Bob The Brain — Nexora Learning Lab</title>
+  <title>Bob The Brain — Nexora Flow</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,8 +34,12 @@
         <span class="brand-symbol">N</span>
         <span>NEXORA <strong>FLOW</strong></span>
       </a>
+
       <span class="cutscene-label">NEXORA LEARNING LAB</span>
-      <button id="skipCutscene" class="text-button">Skip introduction ↗</button>
+
+      <button id="skipCutscene" class="text-button">
+        Skip introduction ↗
+      </button>
     </div>
 
     <div class="cutscene-universe">
@@ -57,10 +61,12 @@
               <stop offset="0%" stop-color="#39466b"/>
               <stop offset="100%" stop-color="#171d35"/>
             </linearGradient>
+
             <linearGradient id="bobHatGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#303a59"/>
               <stop offset="100%" stop-color="#101629"/>
             </linearGradient>
+
             <linearGradient id="bobGold" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#ffe6a0"/>
               <stop offset="100%" stop-color="#bd873c"/>
@@ -135,22 +141,34 @@
           <!-- DECORATIVE DETAILS -->
           <path d="M190 223 L211 235" stroke="#d9b56d" stroke-width="2"/>
           <circle cx="198" cy="239" r="5" fill="url(#bobGold)"/>
+
         </svg>
       </div>
 
       <div class="cutscene-copy">
+
         <span class="eyebrow">A NEW CHAPTER OF LEARNING</span>
-        <h1 id="cutsceneTitle">Every great mind<br><span>starts with a question.</span></h1>
+
+        <h1 id="cutsceneTitle">
+          Every great mind<br>
+          <span>starts with a question.</span>
+        </h1>
+
         <div class="cutscene-dialogue">
           <span class="dialogue-speaker">PROFESSOR BOB</span>
           <p id="bobDialogue">Well, well! Someone new has entered my classroom.</p>
         </div>
+
         <div class="cutscene-controls">
           <div class="cutscene-progress-track">
             <div id="cutsceneProgress" class="cutscene-progress"></div>
           </div>
-          <button id="nextDialogue" class="primary-button">Continue <span>→</span></button>
+
+          <button id="nextDialogue" class="primary-button">
+            Continue <span>→</span>
+          </button>
         </div>
+
       </div>
     </div>
   </section>
@@ -159,6 +177,7 @@
   <main id="bobWorkspace" class="bob-workspace" hidden>
 
     <header class="workspace-topbar">
+
       <a href="/" class="bob-brand">
         <span class="brand-symbol">N</span>
         <span>NEXORA <strong>FLOW</strong></span>
@@ -170,16 +189,26 @@
       </div>
 
       <div class="topbar-actions">
-        <span class="availability"><span></span> PROFESSOR AVAILABLE</span>
-        <button id="replayIntro" class="icon-button" title="Replay introduction">↺</button>
-        <button id="replayTutorial" class="secondary-button">Replay tutorial</button>
+        <span class="availability">
+          <span></span> PROFESSOR AVAILABLE
+        </span>
+
+        <button id="replayIntro" class="icon-button" title="Replay introduction">
+          ↺
+        </button>
+
+        <button id="replayTutorial" class="secondary-button">
+          Replay tutorial
+        </button>
       </div>
+
     </header>
 
     <div class="classroom-shell">
 
-      <!-- SIDEBAR -->
+      <!-- CLASSROOM SIDEBAR -->
       <aside class="classroom-sidebar">
+
         <div class="sidebar-profile">
           <div class="bob-avatar">🎩</div>
           <div>
@@ -189,39 +218,86 @@
           <span class="online-dot"></span>
         </div>
 
+        <!-- NEXORA WORKSPACES -->
+        <div class="sidebar-section-label">NEXORA WORKSPACES</div>
+
+        <nav class="classroom-nav workspace-links">
+
+          <a href="/" class="nav-item">
+            <span class="nav-icon">✦</span>
+            <span>AI Chat</span>
+            <span class="nav-arrow">↗</span>
+          </a>
+
+          <a href="/bob.html" class="nav-item active" aria-current="page">
+            <span class="nav-icon">🎓</span>
+            <span>Bob The Brain</span>
+            <span class="nav-arrow">•</span>
+          </a>
+
+          <a href="/graph.html" class="nav-item">
+            <span class="nav-icon">⌁</span>
+            <span>Nexora Graph</span>
+            <span class="nav-arrow">↗</span>
+          </a>
+
+          <a href="/notes.html" class="nav-item">
+            <span class="nav-icon">▤</span>
+            <span>Nexora Notes</span>
+            <span class="nav-arrow">↗</span>
+          </a>
+
+          <a href="/reminders.html" class="nav-item">
+            <span class="nav-icon">◷</span>
+            <span>Nexora Reminders</span>
+            <span class="nav-arrow">↗</span>
+          </a>
+
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <!-- BOB CLASSROOM NAVIGATION -->
         <div class="sidebar-section-label">YOUR CLASSROOM</div>
 
         <nav class="classroom-nav">
+
           <button class="nav-item active" data-tab="tutor">
             <span class="nav-icon">✎</span>
             <span>Ask Bob</span>
             <span class="nav-arrow">›</span>
           </button>
+
           <button class="nav-item" data-tab="lessons">
             <span class="nav-icon">▤</span>
             <span>Lessons</span>
             <span class="nav-arrow">›</span>
           </button>
+
           <button class="nav-item" data-tab="practice">
             <span class="nav-icon">✦</span>
             <span>Practice</span>
             <span class="nav-arrow">›</span>
           </button>
+
           <button class="nav-item" data-tab="progress">
             <span class="nav-icon">◷</span>
             <span>My progress</span>
             <span class="nav-arrow">›</span>
           </button>
+
         </nav>
 
         <div class="sidebar-divider"></div>
 
         <div class="sidebar-section-label">YOUR PROGRESS</div>
+
         <div class="sidebar-stats">
           <div class="sidebar-stat">
             <span>Lessons completed</span>
             <strong id="lessonsCompleted">0</strong>
           </div>
+
           <div class="sidebar-stat">
             <span>Questions answered</span>
             <strong id="questionsAnswered">0</strong>
@@ -241,9 +317,10 @@
           <a href="/" class="back-link">← Back to Nexora Flow</a>
           <span>LEARNING IS A JOURNEY.</span>
         </div>
+
       </aside>
 
-      <!-- CONTENT -->
+      <!-- CLASSROOM CONTENT -->
       <section class="classroom-content">
 
         <div class="classroom-welcome">
@@ -252,75 +329,116 @@
             <h1>Welcome to the <span>classroom.</span></h1>
             <p>Curiosity is the beginning of understanding.</p>
           </div>
+
           <div class="welcome-decoration">∑</div>
         </div>
 
         <!-- TUTOR PANEL -->
         <section id="tutorPanel" class="bob-panel active" data-panel="tutor">
+
           <div class="panel-heading">
             <div>
               <span class="eyebrow">PERSONAL MATHS ASSISTANT</span>
               <h2>Ask Professor Bob.</h2>
               <p>There are no silly questions in this classroom.</p>
             </div>
+
             <div class="panel-character-badge">🎩</div>
           </div>
 
           <div class="tutor-layout">
+
             <div class="tutor-conversation">
+
               <div id="bobMessages" class="bob-messages" aria-live="polite">
+
                 <div class="message-row bob-message">
                   <div class="message-avatar">🎩</div>
+
                   <div class="message-content">
                     <span class="message-author">PROFESSOR BOB</span>
+
                     <div class="message-bubble">
                       <strong>Professor Bob is ready.</strong>
                       <p>What mathematical mystery shall we solve today?</p>
                     </div>
                   </div>
                 </div>
+
               </div>
 
               <form id="bobForm" class="bob-composer">
-                <textarea id="bobInput" rows="1" maxlength="12000" placeholder="Ask Professor Bob anything about mathematics..." aria-label="Ask Professor Bob a question"></textarea>
+
+                <textarea
+                  id="bobInput"
+                  rows="1"
+                  maxlength="12000"
+                  placeholder="Ask Professor Bob anything about mathematics..."
+                  aria-label="Ask Professor Bob a question"
+                ></textarea>
+
                 <div class="composer-bottom">
                   <span>SHIFT + ENTER FOR A NEW LINE</span>
+
                   <button id="bobSend" type="submit" class="send-button">
                     Ask Bob <span>↑</span>
                   </button>
                 </div>
+
               </form>
 
-              <p class="composer-footnote">Bob explains the reasoning. Always feel free to ask him to explain something differently.</p>
+              <p class="composer-footnote">
+                Bob explains the reasoning. Always feel free to ask him to explain something differently.
+              </p>
+
             </div>
 
             <aside class="tutor-side-card">
               <div class="side-card-icon">✧</div>
+
               <span class="eyebrow">A LITTLE GUIDANCE</span>
+
               <h3>Not sure where to start?</h3>
+
               <p>Choose a topic and let Professor Bob guide you through it.</p>
+
               <div class="topic-shortcuts">
-                <button data-prompt="Teach me the basics of algebra.">Algebra <span>→</span></button>
-                <button data-prompt="Explain geometry in a simple way.">Geometry <span>→</span></button>
-                <button data-prompt="Help me understand fractions.">Fractions <span>→</span></button>
-                <button data-prompt="Introduce me to calculus.">Calculus <span>→</span></button>
+                <button data-prompt="Teach me the basics of algebra.">
+                  Algebra <span>→</span>
+                </button>
+
+                <button data-prompt="Explain geometry in a simple way.">
+                  Geometry <span>→</span>
+                </button>
+
+                <button data-prompt="Help me understand fractions.">
+                  Fractions <span>→</span>
+                </button>
+
+                <button data-prompt="Introduce me to calculus.">
+                  Calculus <span>→</span>
+                </button>
               </div>
             </aside>
+
           </div>
         </section>
 
         <!-- LESSONS PANEL -->
         <section id="lessonsPanel" class="bob-panel" data-panel="lessons" hidden>
+
           <div class="panel-heading">
             <div>
               <span class="eyebrow">THE PROFESSOR'S LIBRARY</span>
               <h2>Explore your lessons.</h2>
               <p>Build your understanding, one concept at a time.</p>
             </div>
+
             <div class="panel-character-badge">📚</div>
           </div>
 
           <div class="lesson-grid">
+
             <button class="lesson-card" data-topic="Algebra">
               <span class="lesson-number">01</span>
               <span class="lesson-symbol algebra-symbol">x²</span>
@@ -356,17 +474,20 @@
               <span class="lesson-description">Explore change, limits and derivatives.</span>
               <span class="lesson-action">Explore lesson ↗</span>
             </button>
+
           </div>
         </section>
 
         <!-- PRACTICE PANEL -->
         <section id="practicePanel" class="bob-panel" data-panel="practice" hidden>
+
           <div class="panel-heading">
             <div>
               <span class="eyebrow">PUT YOUR KNOWLEDGE TO THE TEST</span>
               <h2>Time to practise.</h2>
               <p>Take your time. Understanding matters more than speed.</p>
             </div>
+
             <div class="panel-character-badge">✦</div>
           </div>
 
@@ -375,55 +496,79 @@
               <span class="eyebrow">PROFESSOR BOB'S CHALLENGE</span>
               <span class="practice-level">BEGINNER</span>
             </div>
+
             <div class="practice-illustration">?</div>
+
             <h3>Ready for your first challenge?</h3>
+
             <p>Try a few questions and see what you've learned. Professor Bob will explain the answers.</p>
-            <button id="startPractice" class="primary-button">Start practising <span>→</span></button>
+
+            <button id="startPractice" class="primary-button">
+              Start practising <span>→</span>
+            </button>
           </div>
 
           <div id="practiceArea" class="practice-area" hidden>
+
             <div class="practice-question-header">
               <span class="eyebrow">YOUR QUESTION</span>
               <span id="practiceQuestionNumber">QUESTION 1</span>
             </div>
+
             <h3 id="practiceQuestion">What is 5 + 7?</h3>
+
             <div id="practiceOptions" class="practice-options"></div>
+
             <div id="practiceFeedback" class="practice-feedback" aria-live="polite"></div>
-            <button id="nextPracticeQuestion" class="primary-button" hidden>Next question →</button>
+
+            <button id="nextPracticeQuestion" class="primary-button" hidden>
+              Next question →
+            </button>
+
           </div>
         </section>
 
         <!-- PROGRESS PANEL -->
         <section id="progressPanel" class="bob-panel" data-panel="progress" hidden>
+
           <div class="panel-heading">
             <div>
               <span class="eyebrow">YOUR LEARNING JOURNEY</span>
               <h2>Look how far you've come.</h2>
               <p>Every question is another step towards understanding.</p>
             </div>
+
             <div class="panel-character-badge">🏆</div>
           </div>
 
           <div class="progress-overview">
+
             <div class="progress-stat-card">
               <span class="eyebrow">LESSONS COMPLETED</span>
               <strong id="progressLessons">0</strong>
               <span>Keep exploring.</span>
             </div>
+
             <div class="progress-stat-card">
               <span class="eyebrow">QUESTIONS ANSWERED</span>
               <strong id="progressQuestions">0</strong>
               <span>Keep being curious.</span>
             </div>
+
           </div>
 
           <div class="progress-message">
             <span>🎩</span>
+
             <div>
               <strong>A word from Professor Bob</strong>
-              <p>Remember, a brilliant mathematician isn't someone who knows everything. It's someone who never stops asking questions.</p>
+              <p>
+                Remember, a brilliant mathematician isn't someone who knows everything.
+                It's someone who never stops asking questions.
+              </p>
             </div>
           </div>
+
         </section>
 
       </section>
@@ -435,5 +580,6 @@
   <div id="bobToast" class="bob-toast" role="status" aria-live="polite"></div>
 
   <script src="/bob.js"></script>
+
 </body>
 </html>
