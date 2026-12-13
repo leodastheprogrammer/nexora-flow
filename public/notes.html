@@ -6,16 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080b14">
   <title>Nexora Notes — Nexora Flow</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/notes.css">
   <script src="/notes.js" defer></script>
 </head>
+
 <body>
   <div class="app-shell">
 
     <aside class="sidebar" id="sidebar">
+
       <a class="brand" href="/">
         <span class="brand-symbol">N</span>
         <span class="brand-name">NEXORA <b>FLOW</b></span>
@@ -25,7 +29,35 @@
         <span>←</span> Back to Nexora
       </a>
 
+      <!-- NEXORA WORKSPACES -->
+      <div class="sidebar-label">NEXORA WORKSPACES</div>
+
+      <nav class="sidebar-nav workspace-navigation">
+
+        <a class="nav-item workspace-link" href="/">
+          <span>✦</span> AI Chat
+        </a>
+
+        <a class="nav-item workspace-link" href="/bob.html">
+          <span>🎓</span> Bob The Brain
+        </a>
+
+        <a class="nav-item workspace-link" href="/graph.html">
+          <span>⌁</span> Nexora Graph
+        </a>
+
+        <a class="nav-item workspace-link active" href="/notes.html" aria-current="page">
+          <span>▤</span> Nexora Notes
+        </a>
+
+        <a class="nav-item workspace-link" href="/reminders.html">
+          <span>◷</span> Nexora Reminders
+        </a>
+
+      </nav>
+
       <div class="sidebar-label">WORKSPACE</div>
+
       <div class="workspace-name">
         <span class="workspace-icon">✦</span>
         Personal Workspace
@@ -37,32 +69,40 @@
       </button>
 
       <div class="sidebar-label">YOUR LIBRARY</div>
+
       <nav class="sidebar-nav">
+
         <button class="nav-item active" data-filter="all">
           <span>▤</span> All notes
           <span class="nav-count" id="allNotesCount">0</span>
         </button>
+
         <button class="nav-item" data-filter="pinned">
           <span>☆</span> Pinned
           <span class="nav-count" id="pinnedNotesCount">0</span>
         </button>
+
         <button class="nav-item" data-filter="recent">
           <span>◷</span> Recently edited
         </button>
+
         <button class="nav-item" data-filter="archived">
           <span>▣</span> Archived
         </button>
+
       </nav>
 
       <div class="sidebar-label folder-heading">
         FOLDERS
         <button id="addFolderButton" title="Create folder">＋</button>
       </div>
+
       <div class="folder-list" id="folderList">
         <div class="empty-folders">Your folders will appear here.</div>
       </div>
 
       <div class="sidebar-bottom">
+
         <div class="storage-status">
           <span class="status-dot"></span>
           <div>
@@ -70,105 +110,144 @@
             <small>Your notes stay in this browser</small>
           </div>
         </div>
+
         <a class="back-home" href="/">← Return to Nexora Flow</a>
+
       </div>
     </aside>
 
     <main class="main-area">
+
       <header class="topbar">
+
         <div class="topbar-left">
           <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
           <div class="breadcrumb">NEXORA / <span>NOTES</span></div>
         </div>
+
         <div class="topbar-right">
+
           <div class="save-indicator" id="saveIndicator">
             <span class="status-dot"></span> All changes saved
           </div>
+
           <button class="icon-button" id="themeButton" title="Toggle theme">◐</button>
+
           <div class="avatar">N</div>
+
         </div>
       </header>
 
       <section class="notes-content">
+
         <div class="page-heading">
+
           <div>
             <div class="eyebrow">YOUR PERSONAL KNOWLEDGE SPACE</div>
             <h1 id="pageTitle">All notes<span class="heading-period">.</span></h1>
             <p>Capture thoughts. Organise ideas. Remember everything.</p>
           </div>
+
           <button class="primary-button heading-create" id="headingNewNote">
             ＋ Create note
           </button>
+
         </div>
 
         <section class="overview-grid">
+
           <article class="overview-card">
             <div class="overview-icon">▤</div>
             <span class="overview-label">TOTAL NOTES</span>
             <strong id="totalNotes">0</strong>
             <small>Your personal collection</small>
           </article>
+
           <article class="overview-card">
             <div class="overview-icon">☆</div>
             <span class="overview-label">PINNED NOTES</span>
             <strong id="totalPinned">0</strong>
             <small>Your important ideas</small>
           </article>
+
           <article class="overview-card">
             <div class="overview-icon">◷</div>
             <span class="overview-label">LAST UPDATED</span>
             <strong id="lastUpdated">—</strong>
             <small>Your latest activity</small>
           </article>
+
         </section>
 
         <section class="notes-toolbar">
+
           <div class="toolbar-title">
             <h2 id="listHeading">Your notes</h2>
             <span id="visibleNoteCount">0 notes</span>
           </div>
+
           <div class="toolbar-controls">
+
             <label class="search-box">
               <span>⌕</span>
-              <input type="search" id="searchNotes" placeholder="Search your notes..." autocomplete="off">
+              <input
+                type="search"
+                id="searchNotes"
+                placeholder="Search your notes..."
+                autocomplete="off"
+              >
               <kbd>⌘ K</kbd>
             </label>
+
             <select id="sortNotes" aria-label="Sort notes">
               <option value="updated">Recently updated</option>
               <option value="created">Date created</option>
               <option value="title">Alphabetical</option>
             </select>
+
             <button class="view-toggle active" id="gridView" title="Grid view">▦</button>
             <button class="view-toggle" id="listView" title="List view">☰</button>
+
           </div>
         </section>
 
         <div class="active-filters" id="activeFilters"></div>
 
         <section class="notes-grid" id="notesGrid">
+
           <div class="empty-state" id="emptyState">
             <div class="empty-illustration">✧</div>
             <h3>Your ideas start here.</h3>
             <p>Create your first note and start building your personal knowledge library.</p>
-            <button class="primary-button" id="emptyCreateButton">＋ Create your first note</button>
+            <button class="primary-button" id="emptyCreateButton">
+              ＋ Create your first note
+            </button>
           </div>
+
         </section>
 
+        <!-- NOTE EDITOR -->
         <section class="editor-overlay" id="editorOverlay" hidden>
+
           <div class="editor-panel">
+
             <header class="editor-topbar">
+
               <div class="editor-breadcrumb">
                 <span>NOTES</span> / <strong id="editorMode">NEW NOTE</strong>
               </div>
+
               <div class="editor-actions">
                 <span id="editorSaveStatus">Unsaved</span>
                 <button class="icon-button" id="pinNoteButton" title="Pin note">☆</button>
                 <button class="icon-button" id="archiveNoteButton" title="Archive note">▣</button>
                 <button class="icon-button" id="closeEditor" title="Close editor">✕</button>
               </div>
+
             </header>
 
             <div class="editor-body">
+
               <input
                 class="note-title-input"
                 id="noteTitle"
@@ -183,6 +262,7 @@
                 <span class="metadata-separator">•</span>
                 <span id="noteWordCount">0 words</span>
                 <span class="metadata-separator">•</span>
+
                 <select id="noteFolder" aria-label="Choose folder">
                   <option value="">No folder</option>
                 </select>
@@ -191,17 +271,23 @@
               <div class="editor-divider"></div>
 
               <div class="format-toolbar">
+
                 <button data-format="bold" title="Bold"><b>B</b></button>
                 <button data-format="italic" title="Italic"><i>I</i></button>
                 <button data-format="underline" title="Underline"><u>U</u></button>
+
                 <span class="format-divider"></span>
+
                 <button data-format="h2" title="Heading">H2</button>
                 <button data-format="ul" title="Bullet list">☷</button>
                 <button data-format="ol" title="Numbered list">1.</button>
                 <button data-format="quote" title="Quote">❝</button>
+
                 <span class="format-divider"></span>
+
                 <button data-format="link" title="Insert link">↗</button>
                 <button data-format="clear" title="Clear formatting">Tx</button>
+
               </div>
 
               <div
@@ -214,31 +300,54 @@
               ></div>
 
               <div class="editor-footer">
+
                 <div class="tag-area">
                   <span>TAG</span>
-                  <input id="noteTags" type="text" placeholder="Add tags separated by commas">
+                  <input
+                    id="noteTags"
+                    type="text"
+                    placeholder="Add tags separated by commas"
+                  >
                 </div>
-                <button class="primary-button" id="saveNoteButton">Save note</button>
+
+                <button class="primary-button" id="saveNoteButton">
+                  Save note
+                </button>
+
               </div>
+
             </div>
           </div>
         </section>
 
+        <!-- FOLDER CREATION -->
         <section class="folder-modal" id="folderModal" hidden>
+
           <div class="modal-card">
+
             <button class="modal-close" id="closeFolderModal">✕</button>
+
             <div class="eyebrow">ORGANISE YOUR THINKING</div>
             <h2>Create a folder</h2>
             <p>Give your notes a dedicated place.</p>
-            <input id="folderNameInput" type="text" maxlength="40" placeholder="e.g. School, Projects, Ideas">
+
+            <input
+              id="folderNameInput"
+              type="text"
+              maxlength="40"
+              placeholder="e.g. School, Projects, Ideas"
+            >
+
             <div class="modal-actions">
               <button class="secondary-button" id="cancelFolder">Cancel</button>
               <button class="primary-button" id="createFolderButton">Create folder</button>
             </div>
+
           </div>
         </section>
 
         <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
       </section>
     </main>
   </div>
