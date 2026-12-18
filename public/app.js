@@ -1,14 +1,12 @@
 
-/* ============================================================
-   NEXORA FLOW 2.1
-   Complete application controller
-   ============================================================ */
-
 "use strict";
 
 /* ============================================================
-   01. CONFIGURATION
+   NEXORA FLOW 2.1
+   Complete Application Controller
    ============================================================ */
+
+/* 01. CONFIGURATION */
 
 const NEXORA_CONFIG = {
   apiEndpoint: "/api/chat",
@@ -24,9 +22,7 @@ const NEXORA_CONFIG = {
   requestTimeout: 90000
 };
 
-/* ============================================================
-   02. DOM UTILITIES
-   ============================================================ */
+/* 02. DOM UTILITIES */
 
 const $ = (selector, parent = document) =>
   parent.querySelector(selector);
@@ -37,23 +33,16 @@ const $$ = (selector, parent = document) =>
 function getElement(...selectors) {
   for (const selector of selectors) {
     const element = $(selector);
-
     if (element) return element;
   }
-
   return null;
 }
 
 function createElement(tag, className, text) {
   const element = document.createElement(tag);
 
-  if (className) {
-    element.className = className;
-  }
-
-  if (text !== undefined) {
-    element.textContent = text;
-  }
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
 
   return element;
 }
@@ -63,16 +52,12 @@ function safeText(value) {
 }
 
 function makeId() {
-  if (window.crypto?.randomUUID) {
-    return window.crypto.randomUUID();
-  }
-
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return window.crypto?.randomUUID
+    ? window.crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-/* ============================================================
-   03. APPLICATION STATE
-   ============================================================ */
+/* 03. APPLICATION STATE */
 
 const state = {
   conversations: [],
@@ -83,69 +68,47 @@ const state = {
   theme: "dark",
 
   requestController: null,
-  messageCount: 0,
 
   serverOnline: false,
   aiConfigured: false
 };
 
+/* 04. DOM REFERENCES */
+
 const elements = {
   sidebar: getElement("#sidebar", ".sidebar"),
-  menuButton: getElement("#menuButton", ".menu-button"),
-  mobileBackdrop: getElement(
-    "#mobileBackdrop",
-    ".mobile-backdrop"
-  ),
+  menuButton: getElement("#menuButton"),
+  mobileBackdrop: getElement("#mobileBackdrop"),
 
-  newChatButton: getElement(
-    "#newChatButton",
-    ".new-chat-button"
-  ),
+  newChatButton: getElement("#newChatButton"),
 
-  chatForm: getElement("#chatForm", ".composer"),
-  promptBox: getElement(
-    "#promptBox",
-    ".composer textarea"
-  ),
+  chatForm: getElement("#chatForm"),
+  promptBox: getElement("#promptBox"),
+  sendButton: getElement("#sendButton"),
 
-  welcome: getElement("#welcome", ".welcome-screen"),
-  chatArea: getElement("#chatArea", ".chat-area"),
+  welcome: getElement("#welcome"),
+  chatArea: getElement("#chatArea"),
+  messagesContainer: getElement("#messagesContainer"),
 
-  messagesContainer: getElement(
-    "#messagesContainer",
-    ".messages-container"
-  ),
-
-  historyList: getElement(
-    "#historyList",
-    ".conversation-list"
-  ),
-
-  historyButton: getElement("#historyButton"),
+  historyList: getElement("#historyList"),
 
   settingsButton: getElement("#settingsButton"),
+  settingsModal: getElement("#settingsModal"),
+  closeSettingsButton: getElement("#closeSettingsButton"),
 
-  settingsModal: getElement(
-    "#settingsModal",
-    ".modal-backdrop"
-  ),
+  toastContainer: getElement("#toastContainer"),
 
-  toastContainer: getElement(
-    "#toastContainer",
-    ".toast-container"
-  ),
+  themeToggle: getElement("#themeToggle"),
 
-  sendButton: getElement(
-    "#sendButton",
-    ".send-button"
-  ),
+  connectionStatus: getElement("#connectionStatus"),
 
-  themeToggle: getElement("#themeToggle")
+  workspaceTitle: getElement("#workspaceTitle"),
+  conversationTitle: getElement("#conversationTitle"),
+
+  characterCounter: getElement("#characterCounter")
 };
 
-/* ============================================================
-   04. LOCAL STORAGE
-   ============================================================ */
+/* 05. LOCAL STORAGE */
 
 function loadSavedData() {
   try {
@@ -157,51 +120,36 @@ function loadSavedData() {
 
     const parsed = JSON.parse(saved);
 
-    if (Array.isArray(parsed.conversations)) {
-      state.conversations = parsed.conversations
-        .filter(conversation => {
-          return (
-            conversation &&
-            typeof conversation.id === "string" &&
-            Array.isArray(conversation.messages)
-          );
-        })
-        .map(conversation => ({
-          ...conversation,
+    if (!Array.isArray(parsed.conversations)) return;
 
-          messages: conversation.messages
-            .filter(message => {
-              return (
-                message &&
-                ["user", "assistant"].includes(message.role) &&
-                typeof message.content === "string"
-              );
-            })
-        }))
-        .slice(0, NEXORA_CONFIG.maxHistory);
-    }
-
-    if (
-      typeof parsed.activeConversationId === "string"
-    ) {
-      state.activeConversationId =
-        parsed.activeConversationId;
-    }
-
-    if (
-      !state.conversations.some(
-        conversation =>
-          conversation.id === state.activeConversationId
+    state.conversations = parsed.conversations
+      .filter(conversation =>
+        conversation &&
+        typeof conversation.id === "string" &&
+        Array.isArray(conversation.messages)
       )
-    ) {
+      .map(conversation => ({
+        ...conversation,
+
+        messages: conversation.messages
+          .filter(message =>
+            message &&
+            ["user", "assistant"].includes(message.role) &&
+            typeof message.content === "string"
+          )
+      }))
+      .slice(0, NEXORA_CONFIG.maxHistory);
+
+    if (typeof parsed.activeConversationId === "string") {
+      state.activeConversationId = parsed.activeConversationId;
+    }
+
+    if (!getActiveConversation()) {
       state.activeConversationId = null;
     }
 
   } catch (error) {
-    console.warn(
-      "Nexora: Could not load saved conversations.",
-      error
-    );
+    console.warn("Nexora: Failed to load saved data.", error);
 
     state.conversations = [];
     state.activeConversationId = null;
@@ -210,36 +158,23 @@ function loadSavedData() {
 
 function saveData() {
   try {
-    const data = {
-      conversations: state.conversations.slice(
-        0,
-        NEXORA_CONFIG.maxHistory
-      ),
-
-      activeConversationId:
-        state.activeConversationId
-    };
-
     localStorage.setItem(
       NEXORA_CONFIG.storageKey,
-      JSON.stringify(data)
+      JSON.stringify({
+        conversations: state.conversations.slice(
+          0,
+          NEXORA_CONFIG.maxHistory
+        ),
+        activeConversationId: state.activeConversationId
+      })
     );
-
   } catch (error) {
-    console.warn(
-      "Nexora: Could not save conversation history.",
-      error
-    );
-
-    showToast(
-      "Unable to save history in this browser."
-    );
+    console.warn("Nexora: Could not save data.", error);
+    showToast("Unable to save conversation history.");
   }
 }
 
-/* ============================================================
-   05. CONVERSATION MANAGEMENT
-   ============================================================ */
+/* 06. CONVERSATION MANAGEMENT */
 
 function getActiveConversation() {
   return state.conversations.find(
@@ -251,12 +186,9 @@ function getActiveConversation() {
 function createConversation() {
   const conversation = {
     id: makeId(),
-
     title: "New conversation",
-
     createdAt: Date.now(),
     updatedAt: Date.now(),
-
     messages: []
   };
 
@@ -277,20 +209,13 @@ function createConversation() {
 }
 
 function updateConversationTitle(conversation) {
-  if (
-    !conversation ||
-    !Array.isArray(conversation.messages)
-  ) {
-    return;
-  }
-
-  const firstUserMessage = conversation.messages.find(
+  const firstMessage = conversation.messages.find(
     message => message.role === "user"
   );
 
-  if (!firstUserMessage) return;
+  if (!firstMessage) return;
 
-  const title = firstUserMessage.content
+  const title = firstMessage.content
     .replace(/\s+/g, " ")
     .trim();
 
@@ -300,25 +225,17 @@ function updateConversationTitle(conversation) {
       : title;
 }
 
-function addMessage(
-  role,
-  content,
-  conversation = getActiveConversation()
-) {
+function addMessage(role, content, conversation) {
   if (!conversation) return null;
 
   const message = {
     id: makeId(),
-
     role,
-
     content: safeText(content),
-
     timestamp: Date.now()
   };
 
   conversation.messages.push(message);
-
   conversation.updatedAt = Date.now();
 
   updateConversationTitle(conversation);
@@ -329,14 +246,8 @@ function addMessage(
 }
 
 function deleteConversation(id) {
-  const conversation = state.conversations.find(
-    item => item.id === id
-  );
-
-  if (!conversation) return;
-
   state.conversations = state.conversations.filter(
-    item => item.id !== id
+    conversation => conversation.id !== id
   );
 
   if (state.activeConversationId === id) {
@@ -345,41 +256,36 @@ function deleteConversation(id) {
   }
 
   saveData();
-
   renderHistory();
   renderConversation();
+  updateActivityCounters();
 
   showToast("Conversation deleted.");
 }
 
 function openConversation(id) {
+  if (state.isGenerating) {
+    showToast("Wait for the current response to finish.");
+    return;
+  }
+
   const conversation = state.conversations.find(
     item => item.id === id
   );
 
   if (!conversation) return;
 
-  if (state.isGenerating) {
-    showToast(
-      "Wait for the current response to finish."
-    );
-
-    return;
-  }
-
   state.activeConversationId = id;
 
   saveData();
-
   renderHistory();
   renderConversation();
 
+  navigateTo("chat");
   closeSidebar();
 }
 
-/* ============================================================
-   06. HISTORY RENDERING
-   ============================================================ */
+/* 07. CONVERSATION HISTORY */
 
 function renderHistory() {
   const container = elements.historyList;
@@ -401,29 +307,16 @@ function renderHistory() {
   }
 
   for (const conversation of state.conversations) {
-    const item = createElement(
-      "div",
-      "history-entry"
-    );
+    const entry = createElement("div", "history-entry");
 
-    const openButton = createElement(
-      "button",
-      "history-item"
-    );
-
+    const openButton = createElement("button", "history-item");
     openButton.type = "button";
 
-    if (
-      conversation.id === state.activeConversationId
-    ) {
+    if (conversation.id === state.activeConversationId) {
       openButton.classList.add("selected");
     }
 
-    const icon = createElement(
-      "span",
-      "history-icon",
-      "◷"
-    );
+    const icon = createElement("span", "history-icon", "◷");
 
     const title = createElement(
       "span",
@@ -444,9 +337,7 @@ function renderHistory() {
     );
 
     deleteButton.type = "button";
-
     deleteButton.title = "Delete conversation";
-
     deleteButton.setAttribute(
       "aria-label",
       "Delete conversation"
@@ -454,19 +345,15 @@ function renderHistory() {
 
     deleteButton.addEventListener("click", event => {
       event.stopPropagation();
-
       deleteConversation(conversation.id);
     });
 
-    item.append(openButton, deleteButton);
-
-    container.appendChild(item);
+    entry.append(openButton, deleteButton);
+    container.appendChild(entry);
   }
 }
 
-/* ============================================================
-   07. SAFE MESSAGE FORMATTING
-   ============================================================ */
+/* 08. SAFE MESSAGE FORMATTING */
 
 function escapeHTML(value) {
   return safeText(value)
@@ -479,10 +366,7 @@ function escapeHTML(value) {
 
 function formatMessage(content) {
   let output = escapeHTML(content);
-
   const codeBlocks = [];
-
-  // Protect code blocks before formatting.
 
   output = output.replace(
     /```([\w-]*)\n?([\s\S]*?)```/g,
@@ -504,28 +388,20 @@ function formatMessage(content) {
     }
   );
 
-  // Inline code.
-
   output = output.replace(
     /`([^`\n]+)`/g,
     "<code>$1</code>"
   );
-
-  // Bold.
 
   output = output.replace(
     /\*\*(.*?)\*\*/g,
     "<strong>$1</strong>"
   );
 
-  // Italic.
-
   output = output.replace(
     /(^|[^*])\*([^*\n]+)\*/g,
     "$1<em>$2</em>"
   );
-
-  // Headings.
 
   output = output.replace(
     /^### (.+)$/gm,
@@ -542,8 +418,6 @@ function formatMessage(content) {
     "<h2>$1</h2>"
   );
 
-  // Unordered lists.
-
   output = output.replace(
     /^(?:[-*]) (.+)$/gm,
     "<li>$1</li>"
@@ -554,8 +428,6 @@ function formatMessage(content) {
     "<ul>$1</ul>"
   );
 
-  // Paragraphs.
-
   output = output
     .split(/\n{2,}/)
     .map(part => {
@@ -563,17 +435,13 @@ function formatMessage(content) {
 
       if (!trimmed) return "";
 
-      if (
-        /^<(h[2-4]|ul|pre|div)/.test(trimmed)
-      ) {
+      if (/^<(h[2-4]|ul|pre|div)/.test(trimmed)) {
         return trimmed;
       }
 
       return `<p>${trimmed.replace(/\n/g, "<br>")}</p>`;
     })
     .join("");
-
-  // Restore protected code blocks.
 
   output = output.replace(
     /NEXORA_CODE_BLOCK_(\d+)_END/g,
@@ -583,15 +451,37 @@ function formatMessage(content) {
   return output;
 }
 
-/* ============================================================
-   08. MESSAGE RENDERING
-   ============================================================ */
+/* 09. MESSAGE RENDERING */
 
 function formatTime(timestamp) {
   return new Intl.DateTimeFormat(undefined, {
     hour: "2-digit",
     minute: "2-digit"
   }).format(new Date(timestamp));
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(safeText(text));
+    showToast("Copied to clipboard.");
+  } catch {
+    const temporary = createElement("textarea");
+
+    temporary.value = safeText(text);
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+
+    document.body.appendChild(temporary);
+    temporary.select();
+
+    const successful = document.execCommand("copy");
+
+    temporary.remove();
+
+    showToast(
+      successful ? "Copied to clipboard." : "Could not copy text."
+    );
+  }
 }
 
 function renderMessage(message) {
@@ -610,22 +500,12 @@ function renderMessage(message) {
     isUser ? "Y" : "N"
   );
 
-  const content = createElement(
-    "div",
-    "message-content"
-  );
+  const content = createElement("div", "message-content");
 
-  const bubble = createElement(
-    "div",
-    "message-bubble"
-  );
-
+  const bubble = createElement("div", "message-bubble");
   bubble.innerHTML = formatMessage(message.content);
 
-  const meta = createElement(
-    "div",
-    "message-meta"
-  );
+  const meta = createElement("div", "message-meta");
 
   const sender = createElement(
     "span",
@@ -640,14 +520,10 @@ function renderMessage(message) {
   );
 
   meta.append(sender, time);
-
   content.append(bubble, meta);
 
   if (!isUser) {
-    const actions = createElement(
-      "div",
-      "message-actions"
-    );
+    const actions = createElement("div", "message-actions");
 
     const copyButton = createElement(
       "button",
@@ -662,7 +538,6 @@ function renderMessage(message) {
     });
 
     actions.appendChild(copyButton);
-
     content.appendChild(actions);
   }
 
@@ -671,41 +546,56 @@ function renderMessage(message) {
   return wrapper;
 }
 
+function showConversationArea() {
+  if (elements.welcome) {
+    elements.welcome.style.display = "none";
+  }
+
+  if (elements.chatArea) {
+    // Critical fix: remove the HTML hidden attribute.
+    elements.chatArea.hidden = false;
+    elements.chatArea.removeAttribute("hidden");
+    elements.chatArea.classList.add("visible");
+  }
+}
+
+function showWelcomeArea() {
+  if (elements.welcome) {
+    elements.welcome.style.display = "";
+  }
+
+  if (elements.chatArea) {
+    elements.chatArea.classList.remove("visible");
+    elements.chatArea.hidden = true;
+  }
+}
+
 function renderConversation() {
   const conversation = getActiveConversation();
-
-  const welcome = elements.welcome;
-  const chatArea = elements.chatArea;
   const messages = elements.messagesContainer;
 
-  if (
-    !conversation ||
-    conversation.messages.length === 0
-  ) {
-    if (welcome) {
-      welcome.style.display = "";
+  if (!conversation || conversation.messages.length === 0) {
+    if (messages) messages.replaceChildren();
+
+    if (elements.conversationTitle) {
+      elements.conversationTitle.textContent = "New conversation";
     }
 
-    if (chatArea) {
-      chatArea.classList.remove("visible");
-    }
-
-    if (messages) {
-      messages.replaceChildren();
-    }
-
+    showWelcomeArea();
     return;
   }
 
-  if (welcome) {
-    welcome.style.display = "none";
+  showConversationArea();
+
+  if (elements.conversationTitle) {
+    elements.conversationTitle.textContent =
+      conversation.title || "New conversation";
   }
 
-  if (chatArea) {
-    chatArea.classList.add("visible");
+  if (!messages) {
+    console.error("Nexora: #messagesContainer was not found.");
+    return;
   }
-
-  if (!messages) return;
 
   messages.replaceChildren();
 
@@ -717,19 +607,25 @@ function renderConversation() {
 }
 
 function appendMessageToScreen(message) {
+  if (!message) return;
+
   const messages = elements.messagesContainer;
 
-  if (!messages || !message) return;
-
-  if (elements.welcome) {
-    elements.welcome.style.display = "none";
+  if (!messages) {
+    console.error("Nexora: Cannot render message. #messagesContainer is missing.");
+    return;
   }
 
-  if (elements.chatArea) {
-    elements.chatArea.classList.add("visible");
-  }
+  showConversationArea();
 
   messages.appendChild(renderMessage(message));
+
+  const conversation = getActiveConversation();
+
+  if (elements.conversationTitle && conversation) {
+    elements.conversationTitle.textContent =
+      conversation.title || "New conversation";
+  }
 
   scrollMessagesToBottom();
 }
@@ -747,9 +643,7 @@ function scrollMessagesToBottom() {
   });
 }
 
-/* ============================================================
-   09. TYPING INDICATOR
-   ============================================================ */
+/* 10. TYPING INDICATOR */
 
 function showTypingIndicator() {
   const messages = elements.messagesContainer;
@@ -771,31 +665,16 @@ function showTypingIndicator() {
     "N"
   );
 
-  const content = createElement(
-    "div",
-    "message-content"
-  );
-
-  const bubble = createElement(
-    "div",
-    "message-bubble"
-  );
-
-  const indicator = createElement(
-    "div",
-    "typing-indicator"
-  );
+  const content = createElement("div", "message-content");
+  const bubble = createElement("div", "message-bubble");
+  const indicator = createElement("div", "typing-indicator");
 
   for (let i = 0; i < 3; i++) {
-    indicator.appendChild(
-      createElement("span", "")
-    );
+    indicator.appendChild(createElement("span", ""));
   }
 
   bubble.appendChild(indicator);
-
   content.appendChild(bubble);
-
   wrapper.append(avatar, content);
 
   messages.appendChild(wrapper);
@@ -807,36 +686,30 @@ function removeTypingIndicator() {
   $("#nexoraTyping")?.remove();
 }
 
-/* ============================================================
-   10. CHAT API
-   ============================================================ */
+/* 11. AI API */
 
 async function requestNexora(message, conversation) {
   const controller = new AbortController();
 
   state.requestController = controller;
 
-  const timeout = setTimeout(() => {
-    controller.abort();
-  }, NEXORA_CONFIG.requestTimeout);
+  const timeout = setTimeout(
+    () => controller.abort(),
+    NEXORA_CONFIG.requestTimeout
+  );
 
   try {
-    // Send previous messages as conversation context.
-    // The current message is sent separately.
-
     const previousMessages = (
       conversation?.messages || []
     ).slice(0, -1);
 
     const history = previousMessages
       .slice(-NEXORA_CONFIG.maxHistoryMessages)
-      .filter(item => {
-        return (
-          item &&
-          ["user", "assistant"].includes(item.role) &&
-          typeof item.content === "string"
-        );
-      })
+      .filter(item =>
+        item &&
+        ["user", "assistant"].includes(item.role) &&
+        typeof item.content === "string"
+      )
       .map(item => ({
         role: item.role,
         content: item.content
@@ -867,29 +740,30 @@ async function requestNexora(message, conversation) {
       data = await response.json();
     } catch {
       throw new Error(
-        "Nexora received an invalid server response."
+        `The server returned an invalid response (HTTP ${response.status}).`
       );
     }
 
-    // Support both the old and new backend error formats.
-
     if (!response.ok) {
-      let serverMessage = "Unknown server error.";
+      const error = data.error;
 
-      if (typeof data.error === "string") {
-        serverMessage = data.error;
-      } else if (
-        data.error &&
-        typeof data.error.message === "string"
-      ) {
-        serverMessage = data.error.message;
-      } else if (typeof data.message === "string") {
-        serverMessage = data.message;
+      let message = "Unknown server error.";
+
+      if (typeof error === "string") {
+        message = error;
+      } else if (error && typeof error.message === "string") {
+        message = error.message;
       }
 
-      throw new Error(
-        `${serverMessage} (HTTP ${response.status})`
-      );
+      const details = Array.isArray(error?.details)
+        ? error.details
+        : [];
+
+      if (details.length) {
+        console.error("Nexora AI diagnostic details:", details);
+      }
+
+      throw new Error(`${message} (HTTP ${response.status})`);
     }
 
     if (
@@ -911,7 +785,7 @@ async function requestNexora(message, conversation) {
   } catch (error) {
     if (error.name === "AbortError") {
       throw new Error(
-        "The request took too long. Please try again."
+        "The request timed out. Please try again."
       );
     }
 
@@ -919,26 +793,24 @@ async function requestNexora(message, conversation) {
 
   } finally {
     clearTimeout(timeout);
-
     state.requestController = null;
   }
 }
 
-/* ============================================================
-   11. CHAT SUBMISSION
-   ============================================================ */
+/* 12. CHAT SUBMISSION */
 
 async function sendMessage(rawMessage) {
   const message = safeText(rawMessage).trim();
 
   if (!message || state.isGenerating) return;
 
-  if (
-    message.length > NEXORA_CONFIG.maxMessageLength
-  ) {
+  if (message.length > NEXORA_CONFIG.maxMessageLength) {
     showToast("That message is too long.");
     return;
   }
+
+  // Always navigate to Chat before rendering a message.
+  navigateTo("chat");
 
   let conversation = getActiveConversation();
 
@@ -950,21 +822,20 @@ async function sendMessage(rawMessage) {
 
   setComposerLoading(true);
 
-  // Store and display the user's message.
-
   const userMessage = addMessage(
     "user",
     message,
     conversation
   );
 
+  // Display the user's message immediately.
   appendMessageToScreen(userMessage);
 
   renderHistory();
+  updateActivityCounters();
 
   if (elements.promptBox) {
     elements.promptBox.value = "";
-
     resizeComposer();
     updateCharacterCounter();
   }
@@ -972,9 +843,6 @@ async function sendMessage(rawMessage) {
   showTypingIndicator();
 
   try {
-    // The conversation already contains the new user message.
-    // requestNexora excludes that last message from history.
-
     const reply = await requestNexora(
       message,
       conversation
@@ -990,23 +858,17 @@ async function sendMessage(rawMessage) {
 
     appendMessageToScreen(assistantMessage);
 
-    state.messageCount++;
-
-    updateActivityCounters();
-
     saveData();
     renderHistory();
+    updateActivityCounters();
 
   } catch (error) {
     removeTypingIndicator();
 
+    console.error("Nexora chat error:", error);
+
     const errorMessage =
       error.message || "Something went wrong.";
-
-    console.error(
-      "Nexora chat request failed:",
-      error
-    );
 
     const failedMessage = addMessage(
       "assistant",
@@ -1018,6 +880,10 @@ async function sendMessage(rawMessage) {
 
     showToast(errorMessage);
 
+    saveData();
+    renderHistory();
+    updateActivityCounters();
+
   } finally {
     state.isGenerating = false;
 
@@ -1028,6 +894,8 @@ async function sendMessage(rawMessage) {
     }
   }
 }
+
+/* 13. COMPOSER */
 
 function setComposerLoading(loading) {
   const form = elements.chatForm;
@@ -1043,29 +911,14 @@ function setComposerLoading(loading) {
 
     send.setAttribute(
       "aria-label",
-      loading
-        ? "Generating response"
-        : "Send message"
+      loading ? "Generating response" : "Send message"
     );
-
-    send.innerHTML = loading
-      ? `<span class="send-loading">···</span>`
-      : `
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 19V5"></path>
-          <path d="m5 12 7-7 7 7"></path>
-        </svg>
-      `;
   }
 
   if (prompt) {
     prompt.disabled = loading;
   }
 }
-
-/* ============================================================
-   12. COMPOSER BEHAVIOUR
-   ============================================================ */
 
 function resizeComposer() {
   const textarea = elements.promptBox;
@@ -1079,63 +932,54 @@ function resizeComposer() {
 }
 
 function updateCharacterCounter() {
-  const counter = getElement(
-    "#characterCounter",
-    ".character-counter"
-  );
+  const counter = elements.characterCounter;
+  const prompt = elements.promptBox;
 
-  if (!counter || !elements.promptBox) return;
+  if (!counter || !prompt) return;
 
   counter.textContent =
-    elements.promptBox.value.length.toLocaleString();
+    `${prompt.value.length.toLocaleString()} / ${NEXORA_CONFIG.maxMessageLength.toLocaleString()}`;
 }
 
 function setupComposer() {
   const form = elements.chatForm;
   const textarea = elements.promptBox;
 
-  if (form) {
-    form.addEventListener("submit", event => {
+  form?.addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!textarea || state.isGenerating) return;
+
+    sendMessage(textarea.value);
+  });
+
+  textarea?.addEventListener("input", () => {
+    resizeComposer();
+    updateCharacterCounter();
+  });
+
+  textarea?.addEventListener("keydown", event => {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.isComposing
+    ) {
       event.preventDefault();
 
-      if (!textarea) return;
-
-      sendMessage(textarea.value);
-    });
-  }
-
-  if (textarea) {
-    textarea.addEventListener("input", () => {
-      resizeComposer();
-      updateCharacterCounter();
-    });
-
-    textarea.addEventListener("keydown", event => {
-      if (
-        event.key === "Enter" &&
-        !event.shiftKey &&
-        !event.isComposing
-      ) {
-        event.preventDefault();
-
-        if (!state.isGenerating) {
-          sendMessage(textarea.value);
-        }
+      if (!state.isGenerating) {
+        sendMessage(textarea.value);
       }
-    });
-  }
+    }
+  });
+
+  updateCharacterCounter();
 }
 
-/* ============================================================
-   13. NEW CHAT
-   ============================================================ */
+/* 14. NEW CHAT */
 
 function startNewChat() {
   if (state.isGenerating) {
-    showToast(
-      "Wait for the current response to finish."
-    );
-
+    showToast("Wait for the current response to finish.");
     return;
   }
 
@@ -1145,48 +989,41 @@ function startNewChat() {
     elements.messagesContainer.replaceChildren();
   }
 
-  if (elements.chatArea) {
-    elements.chatArea.classList.remove("visible");
-  }
+  showWelcomeArea();
 
-  if (elements.welcome) {
-    elements.welcome.style.display = "";
+  if (elements.conversationTitle) {
+    elements.conversationTitle.textContent = "New conversation";
   }
 
   if (elements.promptBox) {
     elements.promptBox.value = "";
-
     resizeComposer();
     updateCharacterCounter();
-
     elements.promptBox.focus();
   }
 
-  renderHistory();
-
   saveData();
+  renderHistory();
+  updateActivityCounters();
 
-  closeSidebar();
+  navigateTo("chat");
 }
 
-/* ============================================================
-   14. SUGGESTION BUTTONS
-   ============================================================ */
+/* 15. SUGGESTIONS */
 
 function setupSuggestions() {
   $$("[data-prompt]").forEach(button => {
     button.addEventListener("click", () => {
       const prompt = button.dataset.prompt;
 
-      if (!prompt) return;
+      if (!prompt || state.isGenerating) return;
+
+      navigateTo("chat");
 
       if (elements.promptBox) {
         elements.promptBox.value = prompt;
-
         resizeComposer();
         updateCharacterCounter();
-
-        elements.promptBox.focus();
       }
 
       sendMessage(prompt);
@@ -1194,58 +1031,48 @@ function setupSuggestions() {
   });
 }
 
-/* ============================================================
-   15. NAVIGATION
-   ============================================================ */
+/* 16. NAVIGATION */
 
 function navigateTo(pageName) {
   const page = safeText(pageName).toLowerCase();
 
-  const validPages = [
-    "chat",
-    "explore",
-    "library",
-    "activity"
-  ];
+  const names = {
+    chat: "AI Chat",
+    explore: "Explore",
+    library: "Library",
+    activity: "Activity"
+  };
 
-  if (!validPages.includes(page)) return;
+  if (!names[page]) return;
 
   state.currentPage = page;
 
-  $$(".page").forEach(element => {
-    element.classList.remove("active-page");
+  // Toggle both CSS state and the real HTML hidden attribute.
+  $$("[data-page-content]").forEach(element => {
+    const isActive = element.dataset.pageContent === page;
+
+    element.hidden = !isActive;
+    element.classList.toggle("active-page", isActive);
   });
 
-  const target = getElement(
-    `#${page}Page`,
-    `[data-page-content="${page}"]`
-  );
+  // Keep compatibility with page containers using .page.
+  $$(".page").forEach(element => {
+    const isActive =
+      element.dataset.pageContent === page ||
+      element.id === `${page}Page`;
 
-  if (target) {
-    target.classList.add("active-page");
-  }
+    element.classList.toggle("active-page", isActive);
+  });
 
   $$("[data-page]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === page
-    );
+    const isActive = button.dataset.page === page;
+
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-current", isActive ? "page" : "false");
   });
 
-  const breadcrumb = getElement(
-    "#currentPageName",
-    ".breadcrumb strong"
-  );
-
-  if (breadcrumb) {
-    const names = {
-      chat: "AI Chat",
-      explore: "Explore",
-      library: "Library",
-      activity: "Activity"
-    };
-
-    breadcrumb.textContent = names[page];
+  if (elements.workspaceTitle) {
+    elements.workspaceTitle.textContent = names[page];
   }
 
   closeSidebar();
@@ -1257,23 +1084,24 @@ function setupNavigation() {
       navigateTo(button.dataset.page);
     });
   });
+
+  getElement("#exploreStartButton")?.addEventListener(
+    "click",
+    () => navigateTo("chat")
+  );
 }
 
-/* ============================================================
-   16. THEME SYSTEM
-   ============================================================ */
+/* 17. THEME SYSTEM */
 
 function applyTheme(theme, persist = true) {
-  state.theme =
-    theme === "light" ? "light" : "dark";
+  state.theme = theme === "light" ? "light" : "dark";
 
   document.body.classList.toggle(
     "light",
     state.theme === "light"
   );
 
-  document.documentElement.style.colorScheme =
-    state.theme;
+  document.documentElement.style.colorScheme = state.theme;
 
   if (persist) {
     try {
@@ -1282,28 +1110,19 @@ function applyTheme(theme, persist = true) {
         state.theme
       );
     } catch (error) {
-      console.warn(
-        "Nexora: Theme preference could not be saved."
-      );
+      console.warn("Nexora: Could not save theme.", error);
     }
   }
 
   $$("[data-theme]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.theme === state.theme
-    );
+    const active = button.dataset.theme === state.theme;
 
-    button.setAttribute(
-      "aria-pressed",
-      String(button.dataset.theme === state.theme)
-    );
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
   });
 
-  const toggle = elements.themeToggle;
-
-  if (toggle) {
-    toggle.setAttribute(
+  if (elements.themeToggle) {
+    elements.themeToggle.setAttribute(
       "aria-label",
       state.theme === "dark"
         ? "Switch to light theme"
@@ -1317,8 +1136,7 @@ function loadTheme() {
 
   try {
     savedTheme =
-      localStorage.getItem(NEXORA_CONFIG.themeKey) ||
-      "dark";
+      localStorage.getItem(NEXORA_CONFIG.themeKey) || "dark";
   } catch {
     savedTheme = "dark";
   }
@@ -1337,29 +1155,21 @@ function setupThemeControls() {
     });
   });
 
-  if (elements.themeToggle) {
-    elements.themeToggle.addEventListener("click", () => {
-      applyTheme(
-        state.theme === "dark" ? "light" : "dark"
-      );
-    });
-  }
+  elements.themeToggle?.addEventListener("click", () => {
+    applyTheme(
+      state.theme === "dark" ? "light" : "dark"
+    );
+  });
 }
 
-/* ============================================================
-   17. SETTINGS MODAL
-   ============================================================ */
+/* 18. SETTINGS */
 
 function openSettings() {
   const modal = elements.settingsModal;
 
-  if (!modal) {
-    showToast("Settings are not available.");
-    return;
-  }
+  if (!modal) return;
 
   modal.classList.add("open");
-
   modal.setAttribute("aria-hidden", "false");
 
   document.body.style.overflow = "hidden";
@@ -1371,7 +1181,6 @@ function closeSettings() {
   if (!modal) return;
 
   modal.classList.remove("open");
-
   modal.setAttribute("aria-hidden", "true");
 
   document.body.style.overflow = "";
@@ -1383,69 +1192,48 @@ function setupSettings() {
     openSettings
   );
 
-  const closeButton = getElement(
-    "#closeSettings",
-    "[data-close-settings]"
-  );
-
-  closeButton?.addEventListener(
+  // Match the actual HTML ID.
+  elements.closeSettingsButton?.addEventListener(
     "click",
     closeSettings
   );
 
-  if (elements.settingsModal) {
-    elements.settingsModal.addEventListener(
-      "click",
-      event => {
-        if (event.target === elements.settingsModal) {
-          closeSettings();
-        }
-      }
-    );
-  }
+  $$("[data-open-settings]").forEach(button => {
+    button.addEventListener("click", openSettings);
+  });
+
+  elements.settingsModal?.addEventListener("click", event => {
+    if (event.target === elements.settingsModal) {
+      closeSettings();
+    }
+  });
 }
 
-/* ============================================================
-   18. MOBILE SIDEBAR
-   ============================================================ */
+/* 19. MOBILE SIDEBAR */
 
 function openSidebar() {
   elements.sidebar?.classList.add("open");
-
   elements.mobileBackdrop?.classList.add("visible");
 }
 
 function closeSidebar() {
   elements.sidebar?.classList.remove("open");
-
   elements.mobileBackdrop?.classList.remove("visible");
 }
 
 function setupMobileSidebar() {
-  elements.menuButton?.addEventListener(
-    "click",
-    openSidebar
-  );
+  elements.menuButton?.addEventListener("click", openSidebar);
 
   elements.mobileBackdrop?.addEventListener(
     "click",
     closeSidebar
   );
 
-  const closeButton = getElement(
-    "#closeSidebar",
-    ".sidebar-close"
-  );
-
-  closeButton?.addEventListener(
-    "click",
-    closeSidebar
-  );
+  getElement("#closeSidebar", ".sidebar-close")
+    ?.addEventListener("click", closeSidebar);
 }
 
-/* ============================================================
-   19. TOAST NOTIFICATIONS
-   ============================================================ */
+/* 20. TOAST NOTIFICATIONS */
 
 function showToast(message) {
   const container = elements.toastContainer;
@@ -1470,68 +1258,23 @@ function showToast(message) {
   );
 
   toast.append(icon, text);
-
   container.appendChild(toast);
 
   setTimeout(() => {
     toast.classList.add("removing");
 
-    setTimeout(() => {
-      toast.remove();
-    }, 300);
-
+    setTimeout(() => toast.remove(), 300);
   }, 3500);
 }
 
-/* ============================================================
-   20. CLIPBOARD
-   ============================================================ */
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(
-      safeText(text)
-    );
-
-    showToast("Copied to clipboard.");
-
-  } catch {
-    const temporary = createElement("textarea");
-
-    temporary.value = safeText(text);
-
-    temporary.style.position = "fixed";
-    temporary.style.opacity = "0";
-
-    document.body.appendChild(temporary);
-
-    temporary.select();
-
-    const successful =
-      document.execCommand("copy");
-
-    temporary.remove();
-
-    showToast(
-      successful
-        ? "Copied to clipboard."
-        : "Could not copy text."
-    );
-  }
-}
-
-/* ============================================================
-   21. ACTIVITY COUNTERS
-   ============================================================ */
+/* 21. ACTIVITY COUNTERS */
 
 function updateActivityCounters() {
-  const totalConversations =
-    state.conversations.length;
+  const totalConversations = state.conversations.length;
 
   const totalMessages = state.conversations.reduce(
-    (total, conversation) => {
-      return total + conversation.messages.length;
-    },
+    (total, conversation) =>
+      total + conversation.messages.length,
     0
   );
 
@@ -1556,9 +1299,7 @@ function updateActivityCounters() {
   }
 }
 
-/* ============================================================
-   22. KEYBOARD SHORTCUTS
-   ============================================================ */
+/* 22. KEYBOARD SHORTCUTS */
 
 function setupKeyboardShortcuts() {
   document.addEventListener("keydown", event => {
@@ -1575,7 +1316,6 @@ function setupKeyboardShortcuts() {
       event.key.toLowerCase() === "k"
     ) {
       event.preventDefault();
-
       startNewChat();
     }
 
@@ -1599,9 +1339,7 @@ function setupKeyboardShortcuts() {
   });
 }
 
-/* ============================================================
-   23. BUTTON CONNECTIONS
-   ============================================================ */
+/* 23. OTHER BUTTONS */
 
 function setupButtons() {
   elements.newChatButton?.addEventListener(
@@ -1609,44 +1347,80 @@ function setupButtons() {
     startNewChat
   );
 
-  $$("[data-open-settings]").forEach(button => {
-    button.addEventListener("click", openSettings);
-  });
-
-  const upgradeButton = getElement(
-    "#upgradeButton",
-    ".upgrade-button"
-  );
-
-  upgradeButton?.addEventListener("click", () => {
-    showToast(
-      "Nexora plans are not available yet."
-    );
-  });
+  getElement("#upgradeButton", ".upgrade-button")
+    ?.addEventListener("click", () => {
+      showToast("Nexora plans are not available yet.");
+    });
 
   $$("[data-coming-soon]").forEach(button => {
     button.addEventListener("click", () => {
-      showToast(
-        "This feature is still in development."
-      );
+      showToast("This feature is still in development.");
     });
   });
+
+  getElement("#shareConversationButton")
+    ?.addEventListener("click", async () => {
+      const conversation = getActiveConversation();
+
+      if (!conversation || !conversation.messages.length) {
+        showToast("There is no conversation to share.");
+        return;
+      }
+
+      const transcript = conversation.messages
+        .map(message =>
+          `${message.role === "user" ? "You" : "Nexora"}:\n${message.content}`
+        )
+        .join("\n\n");
+
+      await copyText(transcript);
+    });
+
+  getElement("#conversationMenuButton")
+    ?.addEventListener("click", () => {
+      showToast("Conversation options are coming soon.");
+    });
+
+  getElement("#attachButton")
+    ?.addEventListener("click", () => {
+      showToast("File attachments are coming soon.");
+    });
+
+  getElement("#toolsButton")
+    ?.addEventListener("click", () => {
+      showToast("More Nexora tools are coming soon.");
+    });
 }
 
-/* ============================================================
-   24. CONNECTION STATUS
-   ============================================================ */
+/* 24. CONNECTION STATUS */
+
+function updateConnectionStatus(status, message) {
+  const container = elements.connectionStatus;
+
+  if (!container) return;
+
+  const dot = $(".connection-dot", container);
+  const label = $(".connection-label", container);
+
+  container.classList.remove(
+    "connected",
+    "error",
+    "checking"
+  );
+
+  container.classList.add(status);
+
+  if (label) {
+    label.textContent = message;
+  }
+
+  if (dot) {
+    dot.setAttribute("aria-hidden", "true");
+  }
+}
 
 async function checkServerConnection() {
-  const indicator = getElement(
-    "#statusIndicator",
-    ".status-indicator"
-  );
-
-  const label = getElement(
-    "#statusText",
-    ".system-status span:last-child"
-  );
+  updateConnectionStatus("checking", "Checking AI...");
 
   try {
     const response = await fetch(
@@ -1658,55 +1432,35 @@ async function checkServerConnection() {
     );
 
     if (!response.ok) {
-      throw new Error("Server unavailable.");
+      throw new Error(`Health check failed: HTTP ${response.status}`);
     }
 
     const data = await response.json();
 
     state.serverOnline = data.status === "online";
+    state.aiConfigured = data.aiConfigured === true;
 
-    state.aiConfigured =
-      data.aiConfigured === true;
-
-    indicator?.classList.toggle(
-      "error",
-      !state.serverOnline || !state.aiConfigured
-    );
-
-    if (label) {
-      if (!state.serverOnline) {
-        label.textContent = "Server unavailable";
-      } else if (!state.aiConfigured) {
-        label.textContent = "AI binding missing";
-      } else {
-        label.textContent = "AI service connected";
-      }
+    if (!state.serverOnline) {
+      updateConnectionStatus("error", "Server unavailable");
+    } else if (!state.aiConfigured) {
+      updateConnectionStatus("error", "AI binding missing");
+    } else {
+      updateConnectionStatus("connected", "AI service connected");
     }
 
-    console.log(
-      "Nexora connection status:",
-      data
-    );
+    console.log("Nexora health check:", data);
 
   } catch (error) {
     state.serverOnline = false;
+    state.aiConfigured = false;
 
-    if (label) {
-      label.textContent = "Connection unavailable";
-    }
+    updateConnectionStatus("error", "Connection unavailable");
 
-    indicator?.classList.add("error");
-
-    console.warn(
-      "Nexora health check failed:",
-      error
-    );
+    console.warn("Nexora health check failed:", error);
   }
 }
 
-/* ============================================================
-   25. INITIALIZATION
-   ============================================================ */
+/* 25. INITIALIZATION */
 
 function initializeNexora() {
   console.log(
@@ -1720,7 +1474,6 @@ function initializeNexora() {
   );
 
   loadSavedData();
-
   loadTheme();
 
   setupComposer();
@@ -1732,6 +1485,9 @@ function initializeNexora() {
   setupKeyboardShortcuts();
   setupButtons();
 
+  // Ensure the initial page state matches the HTML.
+  navigateTo("chat");
+
   renderHistory();
   renderConversation();
 
@@ -1739,13 +1495,14 @@ function initializeNexora() {
 
   checkServerConnection();
 
-  console.log("Nexora Flow initialized.");
+  console.log("Nexora Flow initialized successfully.");
 }
 
 if (document.readyState === "loading") {
   document.addEventListener(
     "DOMContentLoaded",
-    initializeNexora
+    initializeNexora,
+    { once: true }
   );
 } else {
   initializeNexora();
