@@ -8,8 +8,7 @@ const CONFIG = {
   maxMessageLength: 12000,
   maxHistoryMessages: 30,
   maxTokens: 2048,
-  temperature: 0.7,
-  requestTimeout: 60000
+  temperature: 0.7
 };
 
 const SYSTEM_PROMPT = `
@@ -49,6 +48,10 @@ const CORS_HEADERS = {
   "Cache-Control": "no-store"
 };
 
+// ------------------------------------------
+// RESPONSE HELPERS
+// ------------------------------------------
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -68,6 +71,10 @@ function errorResponse(message, status = 500, code = "SERVER_ERROR") {
     }
   }, status);
 }
+
+// ------------------------------------------
+// INPUT VALIDATION
+// ------------------------------------------
 
 function sanitizeText(value, maxLength) {
   if (typeof value !== "string") {
@@ -101,7 +108,15 @@ function cleanHistory(history) {
     .filter((item) => item.content.length > 0);
 }
 
+// ------------------------------------------
+// AI RESPONSE EXTRACTION
+// ------------------------------------------
+
 function extractReply(result) {
+  if (typeof result === "string") {
+    return result;
+  }
+
   if (typeof result?.response === "string") {
     return result.response;
   }
@@ -114,17 +129,38 @@ function extractReply(result) {
     return result.text;
   }
 
+  if (
+    Array.isArray(result?.choices) &&
+    typeof result.choices[0]?.message?.content === "string"
+  ) {
+    return result.choices[0].message.content;
+  }
+
   return null;
 }
+
+// ------------------------------------------
+// ERROR HANDLING
+// ------------------------------------------
 
 function getErrorDetails(error) {
   return {
     name: error?.name || "UnknownError",
-    message: String(error?.message || "Unknown AI error").slice(0, 500)
+    message: String(
+      error?.message || "Unknown AI error"
+    ).slice(0, 1000)
   };
 }
 
+// ------------------------------------------
+// CLOUDFLARE WORKERS AI
+// ------------------------------------------
+
 async function runModel(env, model, messages) {
+  if (!env.AI || typeof env.AI.run !== "function") {
+    throw new Error("Workers AI binding is unavailable.");
+  }
+
   return await env.AI.run(model, {
     messages,
     max_tokens: CONFIG.maxTokens,
@@ -137,12 +173,23 @@ async function generateResponse(env, messages) {
 
   for (const model of CONFIG.models) {
     try {
-      const result = await runModel(env, model, messages);
+      console.log("Attempting AI model:", model);
+
+      const result = await runModel(
+        env,
+        model,
+        messages
+      );
+
       const reply = extractReply(result);
 
       if (!reply || !reply.trim()) {
-        throw new Error("Model returned an empty response.");
+        throw new Error(
+          "The AI model returned an empty or unsupported response."
+        );
       }
+
+      console.log("AI model succeeded:", model);
 
       return {
         reply: reply.trim(),
@@ -152,21 +199,31 @@ async function generateResponse(env, messages) {
     } catch (error) {
       const details = getErrorDetails(error);
 
-      console.error("Model failed:", model, details);
+      console.error("AI model failed:", {
+        model,
+        ...details
+      });
 
       failures.push({
         model,
-        error: details.message
+        name: details.name,
+        message: details.message
       });
     }
   }
 
-  const error = new Error("All configured AI models failed.");
+  const error = new Error(
+    "All configured Workers AI models failed."
+  );
 
   error.failures = failures;
 
   throw error;
 }
+
+// ------------------------------------------
+// HEALTH ENDPOINT
+// ------------------------------------------
 
 async function handleHealth(env) {
   return json({
@@ -175,14 +232,19 @@ async function handleHealth(env) {
     status: "online",
     aiConfigured: Boolean(env.AI),
     availableModels: CONFIG.models.length,
+    models: CONFIG.models,
     timestamp: new Date().toISOString()
   });
 }
 
+// ------------------------------------------
+// CHAT ENDPOINT
+// ------------------------------------------
+
 async function handleChat(request, env) {
   if (!env.AI) {
     return errorResponse(
-      "AI service is not configured. Check the Workers AI binding.",
+      "Workers AI is not configured. Check the AI binding in wrangler.jsonc.",
       503,
       "AI_NOT_CONFIGURED"
     );
@@ -194,7 +256,7 @@ async function handleChat(request, env) {
     body = await request.json();
   } catch {
     return errorResponse(
-      "Invalid JSON request.",
+      "The request body must contain valid JSON.",
       400,
       "INVALID_JSON"
     );
@@ -202,7 +264,7 @@ async function handleChat(request, env) {
 
   if (!body || typeof body.message !== "string") {
     return errorResponse(
-      "Please enter a valid message.",
+      "Please provide a valid message.",
       400,
       "INVALID_MESSAGE"
     );
@@ -244,7 +306,10 @@ async function handleChat(request, env) {
   ];
 
   try {
-    const result = await generateResponse(env, messages);
+    const result = await generateResponse(
+      env,
+      messages
+    );
 
     return json({
       success: true,
@@ -254,25 +319,41 @@ async function handleChat(request, env) {
     });
 
   } catch (error) {
-    console.error(
-      "Nexora generation failed:",
-      getErrorDetails(error),
-      error.failures || []
-    );
+    const details = getErrorDetails(error);
+    const failures = error.failures || [];
 
-    return errorResponse(
-      "Nexora couldn't generate a response. Please try again later.",
-      502,
-      "AI_GENERATION_FAILED"
-    );
+    console.error("NEXORA AI GENERATION FAILURE:", {
+      details,
+      failures
+    });
+
+    // Temporary diagnostic response.
+    // Remove detailed errors before a public production launch.
+
+    return json({
+      success: false,
+      error: {
+        code: "AI_GENERATION_FAILED",
+        message: "Nexora couldn't generate a response.",
+        details: failures.length > 0
+          ? failures
+          : [details]
+      },
+      timestamp: new Date().toISOString()
+    }, 502);
   }
 }
+
+// ------------------------------------------
+// MAIN WORKER
+// ------------------------------------------
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // CORS preflight
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
@@ -280,6 +361,7 @@ export default {
       });
     }
 
+    // Health check
     if (path === "/api/health") {
       if (request.method !== "GET") {
         return errorResponse(
@@ -292,6 +374,7 @@ export default {
       return handleHealth(env);
     }
 
+    // AI chat
     if (path === "/api/chat") {
       if (request.method !== "POST") {
         return errorResponse(
@@ -304,6 +387,7 @@ export default {
       return handleChat(request, env);
     }
 
+    // Unknown API routes
     if (path.startsWith("/api/")) {
       return errorResponse(
         "API endpoint not found.",
@@ -312,13 +396,17 @@ export default {
       );
     }
 
+    // Static application assets
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
 
     return new Response(
       "Nexora Flow assets are not configured.",
-      { status: 503 }
+      {
+        status: 503,
+        headers: CORS_HEADERS
+      }
     );
   }
 };
